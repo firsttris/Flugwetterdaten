@@ -1,3 +1,7 @@
+---
+description: Kurze Antworten zu Kosten, iPhone, Abweichungen beim Wind, grünem Bereich, Strömung, eigenem Spot und alten Werten.
+---
+
 # Häufige Fragen
 
 ## Was kostet die App?

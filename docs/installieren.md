@@ -1,3 +1,7 @@
+---
+description: "Die Wetter-App der NATO-Rampe auf dem Startbildschirm: auf Android, iPhone, iPad und am Rechner installieren."
+---
+
 # Auf dem Handy installieren
 
 Die App ist eine Web-App (PWA). Man installiert sie über den Browser, nicht über einen App Store.

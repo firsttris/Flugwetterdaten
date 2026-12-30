@@ -1,3 +1,7 @@
+---
+description: Wie die Webseite auf GitHub Pages, der Cloudflare Worker und die Datenquellen zusammenspielen.
+---
+
 # Aufbau
 
 Die App besteht aus zwei Teilen: einer statischen Webseite auf GitHub Pages und einem kleinen

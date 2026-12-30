@@ -1,3 +1,7 @@
+---
+description: "Was die App zeigt: Wind jetzt mit Kompass, Vorhersage für 5 Tage, Rhein-Pegel, Flugwetter EDSB und die Einstellungen."
+---
+
 # Die App
 
 Die Seite ist von oben nach unten nach Wichtigkeit sortiert: zuerst der Wind, dann die Vorhersage,

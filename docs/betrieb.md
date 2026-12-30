@@ -1,3 +1,7 @@
+---
+description: "App, Doku und Worker veröffentlichen: Workflows, GitHub Pages, Secrets, VAPID-Schlüssel und Screenshots."
+---
+
 # Betrieb und Deployment
 
 Alles wird über GitHub Actions veröffentlicht. Nach einem Merge auf `main` ist die neue Version in
@@ -5,7 +9,7 @@ wenigen Minuten online.
 
 | Workflow | Wann | Was |
 |---|---|---|
-| `ci.yml` | jeder Pull Request und Push auf `main` | baut die App, prüft den Worker, baut die Doku mit `--strict` |
+| `ci.yml` | jeder Pull Request und Push auf `main` | baut die App, prüft den Worker, baut und prüft die Doku |
 | `deploy.yml` | Push auf `main` | baut App und Doku (`dist/` und `dist/docs/`) und veröffentlicht beides auf GitHub Pages |
 | `deploy-worker.yml` | Push auf `main` mit Änderungen in `worker/` | Typecheck und `wrangler deploy`, setzt den privaten VAPID-Schlüssel |
 | `compat-date.yml` | Push auf einen Branch `renovate/**`, der `worker/bun.lock` ändert | setzt `compatibility_date` in `worker/wrangler.toml` auf das Datum des workerd, das mit wrangler kommt, und startet die CI |

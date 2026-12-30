@@ -11,7 +11,7 @@ Kostenlos, ohne Werbung, als App aufs Handy, mit Wind-Alarm per Push-Nachricht.
 [![CI](https://github.com/firsttris/Flugwetterdaten/actions/workflows/ci.yml/badge.svg)](https://github.com/firsttris/Flugwetterdaten/actions/workflows/ci.yml)
 [![Deploy](https://github.com/firsttris/Flugwetterdaten/actions/workflows/deploy.yml/badge.svg)](https://github.com/firsttris/Flugwetterdaten/actions/workflows/deploy.yml)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-0e7490?logo=pwa&logoColor=white)](https://wetter.teufel-it.de/docs/installieren.html)
-[![Docs](https://img.shields.io/badge/docs-wetter.teufel--it.de%2Fdocs-0e7490?logo=materialformkdocs&logoColor=white)](https://wetter.teufel-it.de/docs/)
+[![Docs](https://img.shields.io/badge/docs-wetter.teufel--it.de%2Fdocs-0e7490?logo=readthedocs&logoColor=white)](https://wetter.teufel-it.de/docs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ### 👉 [wetter.teufel-it.de](https://wetter.teufel-it.de)
@@ -147,7 +147,8 @@ Worker für METAR/TAF und den Wind-Alarm. Details: [Entwicklung](https://wetter.
 ## 🤝 Mitmachen
 
 Issues und Pull Requests sind willkommen. Bei einem Fehler hilft: Gerät, Browser, Uhrzeit und ein
-Screenshot. Vor einem Pull Request bitte `bun run build` und `mkdocs build --strict` laufen lassen.
+Screenshot. Vor einem Pull Request bitte `bun run build` laufen lassen, bei
+Änderungen an der Doku auch `bun run build` und `bun run check:dist` in `website/`.
 
 ---
 

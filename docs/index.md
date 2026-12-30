@@ -1,3 +1,7 @@
+---
+description: Wind, Vorhersage für 5 Tage und Rhein-Pegel an der NATO-Rampe Rheinmünster auf einer Seite, mit Wind-Alarm aufs Handy.
+---
+
 # Wetter NATO-Rampe Rheinmünster
 
 <img src="assets/icon.svg" alt="App-Icon: Windlinien in einem Kompassring mit grünem Nord-Ost-Bereich" width="72" align="right">

@@ -1,3 +1,7 @@
+---
+description: Woher Wind, Vorhersage, TAF, Pegel, Wassertemperatur und Strömung kommen, und was davon geschätzt ist.
+---
+
 # Datenquellen und Berechnungen
 
 | Wert | Quelle | Neu geladen |

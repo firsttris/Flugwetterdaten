@@ -1,3 +1,7 @@
+---
+description: "Push-Nachricht bei passendem Wind an der NATO-Rampe: einschalten, einstellen, was gespeichert wird und was tun, wenn nichts ankommt."
+---
+
 # Wind-Alarm
 
 Der Wind-Alarm schickt eine Push-Nachricht aufs Handy, wenn der Wind aus dem **grünen Bereich**

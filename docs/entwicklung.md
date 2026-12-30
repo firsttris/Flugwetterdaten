@@ -1,7 +1,10 @@
+---
+description: App und Doku lokal starten, Projektstruktur, Checks, Screenshots und die Konstanten für einen anderen Spot.
+---
+
 # Entwicklung
 
-Voraussetzung: [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`. Für die
-Doku zusätzlich Python 3.
+Voraussetzung: [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`.
 
 ```bash
 git clone https://github.com/firsttris/Flugwetterdaten && cd Flugwetterdaten
@@ -22,7 +25,8 @@ VITE_API_BASE=http://localhost:8787 bun run dev
 src/                 Webseite (React, Tailwind, shadcn/ui-Komponenten in src/components/ui)
 public/              statische Dateien: Manifest, Icons, Service Worker, Screenshots fürs Manifest
 worker/              Cloudflare Worker (METAR/TAF-Proxy, Wind-Alarm)
-docs/                diese Dokumentation (MkDocs Material) und die Bilder für README und Doku
+docs/                diese Dokumentation und die Bilder für README und Doku
+website/             baut docs/ als Website (Astro Starlight mit @speicherstadt/docs)
 scripts/             Icons, Screenshots, Demo-Daten, Social Preview
 .github/workflows/   CI, Deployment von App, Doku und Worker, Screenshots
 ```
@@ -34,14 +38,14 @@ Vor jedem Push:
 ```bash
 bun run build                                 # Typecheck und Build der App
 (cd worker && bun run typecheck)              # Worker
-mkdocs build --strict                         # Doku, wenn docs/ oder mkdocs.yml geändert wurden
+(cd website && bun install && bun run build && bun run typecheck && bun run check:dist)  # Doku
 ```
 
 ## Dokumentation lokal
 
 ```bash
-pip install -r requirements-docs.txt
-mkdocs serve                                  # http://127.0.0.1:8000
+cd website && bun install
+bun run dev                                   # http://localhost:4321/docs/
 ```
 
 ## Icons und Screenshots
