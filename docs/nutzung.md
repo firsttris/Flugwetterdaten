@@ -4,8 +4,8 @@ description: "Was die App zeigt: Wind jetzt mit Kompass, Vorhersage für 5 Tage,
 
 # Die App
 
-Oben steht der Wind, darunter Vorhersage, Rhein und Flugwetter. Die Werte laden sich von selbst neu,
-auch wenn du die App wieder öffnest.
+Oben steht der Wind, darunter Vorhersage, Rhein und Flugwetter. Alle Werte laden sich alle paar
+Minuten von selbst neu und sofort, wenn du die App wieder öffnest.
 
 <img src="screenshot-phone.png" alt="Die App auf dem Handy im hellen Design: 17 Knoten, Böen 24, Wind aus 050 Grad, Kompass mit grünem Bereich" width="360">
 
