@@ -25,7 +25,7 @@ The linked pages are in German.
 | [The app](../nutzung.md) | What each card shows and how to read it |
 | [Install on your phone](../installieren.md) | Put the app on your home screen, on Android, iPhone and computer |
 | [Wind alert](../wind-alarm.md) | Push notification when the wind fits: switch on, adjust, test |
-| [Data sources and calculations](../datenquellen.md) | Where each value comes from, how often it changes and what is estimated |
+| [Data sources and calculations](../datenquellen.md) | Where each value comes from and what is estimated |
 | [FAQ](../faq.md) | Short answers to frequent questions |
 | [Architecture](../architektur.md) | Website, Cloudflare Worker and how the parts work together |
 | [Operations and deployment](../betrieb.md) | Publishing, secrets, domain, screenshots |
