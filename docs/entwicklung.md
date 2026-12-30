@@ -4,7 +4,7 @@ description: App und Doku lokal starten, Projektstruktur, Checks, Screenshots un
 
 # Entwicklung
 
-Voraussetzung: [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`.
+Du brauchst [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`.
 
 ```bash
 git clone https://github.com/firsttris/Flugwetterdaten && cd Flugwetterdaten
@@ -12,7 +12,7 @@ bun install
 bun run dev
 ```
 
-Die Seite spricht standardmäßig den produktiven Worker an. Für einen lokalen Worker:
+Die Seite spricht den produktiven Worker an. Für einen lokalen Worker, in zwei Terminals:
 
 ```bash
 cd worker && bun install && bun run dev      # http://localhost:8787
@@ -53,11 +53,10 @@ bun run dev                                   # http://localhost:4321/docs/
 | Befehl | Was |
 |---|---|
 | `bun run icons` | erzeugt `public/icon.svg` und `public/icons/*.png` aus `scripts/app-icons.mjs` |
-| `bun run screenshots` | baut die App, startet die Vorschau und nimmt mit `scripts/demo-data.mjs` alle Bilder in `docs/` und `public/screenshots/` auf |
+| `bun run screenshots` | baut die App und nimmt mit `scripts/demo-data.mjs` alle Bilder in `docs/` und `public/screenshots/` auf |
 
-Beide brauchen Chromium von Playwright; wo es nicht automatisch gefunden wird, den Pfad mit
-`CHROMIUM_PATH` angeben. Die Screenshots laufen mit fester Uhrzeit, festen Daten und ruhenden
-Animationen, damit ein unverändertes Aussehen auch gleiche Bilder ergibt.
+Beide brauchen Chromium von Playwright; wird es nicht gefunden, den Pfad mit `CHROMIUM_PATH` angeben.
+Feste Uhrzeit, Daten und ruhende Animationen sorgen für gleiche Bilder bei gleichem Aussehen.
 
 ## Einen anderen Spot einstellen
 
@@ -68,4 +67,4 @@ Animationen, damit ein unverändertes Aussehen auch gleiche Bilder ergibt.
 | Grüner Windbereich | `src/lib/config.ts` und `worker/src/index.ts`: `GREEN_SECTOR` |
 | Pegel | `src/lib/api.ts`: `PEGEL` (Pegelonline-Kürzel) |
 | Wassertemperatur | `src/lib/api.ts`: `fetchWaterTemp` (LUBW-Messstelle) |
-| Texte und Links | `src/App.tsx`, `src/components/links-card.tsx` |
+| Texte und Links | `src/App.tsx` und die Karten in `src/components/` |
