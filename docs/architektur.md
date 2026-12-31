@@ -1,7 +1,11 @@
+---
+description: Wie die Webseite auf GitHub Pages, der Cloudflare Worker und die Datenquellen zusammenspielen.
+---
+
 # Aufbau
 
-Die App besteht aus zwei Teilen: einer statischen Webseite auf GitHub Pages und einem kleinen
-Cloudflare Worker. Eine Datenbank oder einen eigenen Server gibt es nicht.
+Eine statische Webseite auf GitHub Pages und ein kleiner Cloudflare Worker, ohne Datenbank und eigenen
+Server.
 
 ```mermaid
 flowchart LR
@@ -34,13 +38,11 @@ flowchart LR
 | Bereich | Umsetzung |
 |---|---|
 | Technik | Vite, React 19 (im Build durch TanStack Redact ersetzt, gleiche API), TypeScript, Tailwind CSS 4, Komponenten im Stil von shadcn/ui auf Radix |
-| Daten | direkt aus dem Browser von Open-Meteo, Pegelonline und LUBW (die erlauben das per CORS); METAR und TAF über den Worker, weil aviationweather.gov keinen Abruf aus dem Browser erlaubt |
-| Aktualisierung | `usePolling` lädt jede Quelle in ihrem Takt neu und beim Zurückkehren in die App |
+| Daten | direkt aus dem Browser; METAR und TAF über den Worker, weil aviationweather.gov keinen Abruf aus dem Browser erlaubt |
+| Aktualisierung | `usePolling`: METAR und Pegel alle 5 Minuten; TAF, Vorhersage und Wassertemperatur alle 30 Minuten; alles beim Zurückkehren in die App |
 | Einstellungen | im `localStorage` unter `rm-settings` |
-| Zeiten | immer deutsche Ortszeit (`Europe/Berlin`), unabhängig von der Zeitzone des Geräts |
+| Zeiten | immer `Europe/Berlin`, unabhängig vom Gerät |
 | Schrift | Geist, mit der App ausgeliefert (kein Google Fonts) |
-
-Wichtige Dateien:
 
 | Datei | Inhalt |
 |---|---|
@@ -53,7 +55,7 @@ Wichtige Dateien:
 
 ## Cloudflare Worker
 
-`worker/src/index.ts`, Endpunkte:
+Endpunkte in `worker/src/index.ts`:
 
 | Methode und Pfad | Zweck |
 |---|---|
@@ -64,19 +66,20 @@ Wichtige Dateien:
 | `POST /unsubscribe` | Gerät abmelden |
 | `GET /message?endpoint=…` | Text der letzten Nachricht für dieses Gerät |
 
-Dazu ein **Cron alle 30 Minuten** (`runAlarm`), der den METAR und um 18 Uhr die Vorhersage prüft,
-siehe [Wind-Alarm](wind-alarm.md#wie-die-prüfung-abläuft).
+Ein **Cron alle 30 Minuten** (`runAlarm`) prüft den METAR und um 18 Uhr die Vorhersage, siehe
+[Wind-Alarm](wind-alarm.md#wie-die-prüfung-abläuft).
 
 ### Push ohne Inhalt
 
-Der Worker schickt leere Pushes, nur mit VAPID-Anmeldung (RFC 8292). Der Service Worker auf dem
-Gerät holt den Text danach über `/message` ab und zeigt ihn an. So braucht der Worker keine
-Verschlüsselung des Inhalts (RFC 8291) und keine zusätzliche Bibliothek; die Signatur entsteht mit
-WebCrypto (`worker/src/push.ts`).
+Der Worker schickt leere Pushes mit VAPID-Anmeldung, den Text holt der Service Worker über `/message`
+ab. So braucht es keine Verschlüsselung des Inhalts und keine Bibliothek (`worker/src/push.ts`).
 
 ### Speicher
 
-Jedes Gerät liegt im KV-Namespace `SUBSCRIPTIONS` unter `sub:<SHA-256 der Push-Adresse>` mit:
-Push-Adresse, Einstellungen (Mindestwind, tagsüber, Häufigkeit, Vorhersage-Alarm, Einheit), Zeitpunkt
-der letzten Nachricht und dem letzten Nachrichtentext. Meldet der Push-Dienst `404` oder `410`, wird
-der Eintrag gelöscht.
+Je Gerät ein Eintrag im KV-Namespace `SUBSCRIPTIONS`, Schlüssel `sub:<SHA-256 der Push-Adresse>`:
+
+- Push-Adresse
+- Einstellungen: Mindestwind, tagsüber, Häufigkeit, Vorhersage-Alarm, Einheit
+- Zeitpunkt und Text der letzten Nachricht
+
+Meldet der Push-Dienst `404` oder `410`, wird der Eintrag gelöscht.

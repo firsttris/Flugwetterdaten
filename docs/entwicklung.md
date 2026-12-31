@@ -1,7 +1,10 @@
+---
+description: App und Doku lokal starten, Projektstruktur, Checks, Screenshots und die Konstanten für einen anderen Spot.
+---
+
 # Entwicklung
 
-Voraussetzung: [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`. Für die
-Doku zusätzlich Python 3.
+Du brauchst [Bun](https://bun.sh) in der Version aus `packageManager` in `package.json`.
 
 ```bash
 git clone https://github.com/firsttris/Flugwetterdaten && cd Flugwetterdaten
@@ -9,7 +12,7 @@ bun install
 bun run dev
 ```
 
-Die Seite spricht standardmäßig den produktiven Worker an. Für einen lokalen Worker:
+Die Seite spricht den produktiven Worker an. Für einen lokalen Worker, in zwei Terminals:
 
 ```bash
 cd worker && bun install && bun run dev      # http://localhost:8787
@@ -22,7 +25,8 @@ VITE_API_BASE=http://localhost:8787 bun run dev
 src/                 Webseite (React, Tailwind, shadcn/ui-Komponenten in src/components/ui)
 public/              statische Dateien: Manifest, Icons, Service Worker, Screenshots fürs Manifest
 worker/              Cloudflare Worker (METAR/TAF-Proxy, Wind-Alarm)
-docs/                diese Dokumentation (MkDocs Material) und die Bilder für README und Doku
+docs/                diese Dokumentation und die Bilder für README und Doku
+website/             baut docs/ als Website (Astro Starlight mit @speicherstadt/docs)
 scripts/             Icons, Screenshots, Demo-Daten, Social Preview
 .github/workflows/   CI, Deployment von App, Doku und Worker, Screenshots
 ```
@@ -34,14 +38,14 @@ Vor jedem Push:
 ```bash
 bun run build                                 # Typecheck und Build der App
 (cd worker && bun run typecheck)              # Worker
-mkdocs build --strict                         # Doku, wenn docs/ oder mkdocs.yml geändert wurden
+(cd website && bun install && bun run build && bun run typecheck && bun run check:dist)  # Doku
 ```
 
 ## Dokumentation lokal
 
 ```bash
-pip install -r requirements-docs.txt
-mkdocs serve                                  # http://127.0.0.1:8000
+cd website && bun install
+bun run dev                                   # http://localhost:4321/docs/
 ```
 
 ## Icons und Screenshots
@@ -49,11 +53,10 @@ mkdocs serve                                  # http://127.0.0.1:8000
 | Befehl | Was |
 |---|---|
 | `bun run icons` | erzeugt `public/icon.svg` und `public/icons/*.png` aus `scripts/app-icons.mjs` |
-| `bun run screenshots` | baut die App, startet die Vorschau und nimmt mit `scripts/demo-data.mjs` alle Bilder in `docs/` und `public/screenshots/` auf |
+| `bun run screenshots` | baut die App und nimmt mit `scripts/demo-data.mjs` alle Bilder in `docs/` und `public/screenshots/` auf |
 
-Beide brauchen Chromium von Playwright; wo es nicht automatisch gefunden wird, den Pfad mit
-`CHROMIUM_PATH` angeben. Die Screenshots laufen mit fester Uhrzeit, festen Daten und ruhenden
-Animationen, damit ein unverändertes Aussehen auch gleiche Bilder ergibt.
+Beide brauchen Chromium von Playwright; wird es nicht gefunden, den Pfad mit `CHROMIUM_PATH` angeben.
+Feste Uhrzeit, Daten und ruhende Animationen sorgen für gleiche Bilder bei gleichem Aussehen.
 
 ## Einen anderen Spot einstellen
 
@@ -64,4 +67,4 @@ Animationen, damit ein unverändertes Aussehen auch gleiche Bilder ergibt.
 | Grüner Windbereich | `src/lib/config.ts` und `worker/src/index.ts`: `GREEN_SECTOR` |
 | Pegel | `src/lib/api.ts`: `PEGEL` (Pegelonline-Kürzel) |
 | Wassertemperatur | `src/lib/api.ts`: `fetchWaterTemp` (LUBW-Messstelle) |
-| Texte und Links | `src/App.tsx`, `src/components/links-card.tsx` |
+| Texte und Links | `src/App.tsx` und die Karten in `src/components/` |

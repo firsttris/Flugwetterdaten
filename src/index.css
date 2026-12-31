@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Klassen nur aus dem Code der App lesen, nicht aus Wörtern in der Doku und ihrer Website */
+@source not "../docs";
+@source not "../website";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

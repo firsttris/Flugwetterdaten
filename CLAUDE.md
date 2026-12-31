@@ -2,10 +2,15 @@
 
 ## Dokumentation
 
-Die Dokumentation liegt in `docs/` (<https://wetter.teufel-it.de/docs/>), gebaut mit MkDocs Material.
+Die Dokumentation liegt in `docs/` (<https://wetter.teufel-it.de/docs/>), gebaut mit `website/`
+(Astro Starlight, `@speicherstadt/docs`).
 Vor einer Änderung die betroffenen Seiten lesen: `architektur.md` für das Zusammenspiel,
 `datenquellen.md` für Quellen und Berechnungen, `wind-alarm.md` für den Alarm. Links in README und
 Doku zeigen auf die Website, nicht auf `docs/*.md`.
+
+So viel wie nötig, so wenig wie möglich. Startseite und Übersicht (`docs/index.md`, `docs/en/index.md`)
+ändern sich im selben Pull Request in beiden Sprachen. Für jede Änderung an Markdown gilt der Skill
+`docs-review`.
 
 ## Mit jeder Änderung
 
@@ -24,7 +29,7 @@ Grün vor jedem Push, danach die CI prüfen:
 ```sh
 bun run build                        # Typecheck und Build der App
 (cd worker && bun run typecheck)     # Worker
-mkdocs build --strict                # wenn docs/ oder mkdocs.yml geändert wurden
+(cd website && bun install --frozen-lockfile && bun run build && bun run typecheck && bun run check:dist)  # Doku
 ```
 
 ## Pull Requests
