@@ -61,6 +61,10 @@ Die App zeigt **Hochwasser**, **Niedrigwasser** oder **Normal** nach der Einordn
 (Mittelniedrig- und Mittelhochwasser, Hoch- und Niedrigwassermarken). Fehlt die Einordnung, steht
 „Unbekannt“ da.
 
+> [!IMPORTANT]
+> Ist die Messung 3 Stunden alt oder älter oder fehlt ihre Zeit, steht **Veraltet** da. Ein altes
+> **Hochwasser** bleibt stehen.
+
 ## Strömung
 
 Nicht gemessen, sondern aus dem Abfluss geschätzt:

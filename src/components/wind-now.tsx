@@ -4,7 +4,7 @@ import { Compass } from "@/components/compass";
 import { WindStreaks } from "@/components/wind-streaks";
 import { useCountUp } from "@/hooks/use-motion";
 import type { Metar } from "@/lib/api";
-import { isGreen } from "@/lib/config";
+import { isGreen, isStaleMetar } from "@/lib/config";
 import { cardinal, convertWind, formatTime, pad3, UNIT_LONG, UNIT_SHORT, type WindUnit } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import { ErrorNote, Skeleton } from "@/components/status";
@@ -21,8 +21,9 @@ function spreadOf(metars: Metar[], dir: number): [number, number] {
   return [dir + Math.min(-5, ...rel) - 2, dir + Math.max(5, ...rel) + 2];
 }
 
-export function WindNow({ metars, error, unit }: { metars: Metar[] | null; error: Error | null; unit: WindUnit }) {
+export function WindNow({ metars, error, unit, now }: { metars: Metar[] | null; error: Error | null; unit: WindUnit; now: number }) {
   const latest = metars?.[0];
+  const stale = latest ? isStaleMetar(latest.obsTime, now) : false;
   const calm = !latest || latest.wspd === 0 || latest.wdir === "VRB" || latest.wdir === null;
   const dir = latest && !calm ? dirOf(latest) : latest ? null : undefined;
   const lastDir = useRef(45);
@@ -38,7 +39,7 @@ export function WindNow({ metars, error, unit }: { metars: Metar[] | null; error
             Wind jetzt{latest && ` · METAR EDSB ${formatTime(new Date(latest.obsTime * 1000))}`}
           </div>
           {latest ? (
-            <WindFigures metar={latest} unit={unit} dir={dir ?? null} />
+            <WindFigures metar={latest} unit={unit} dir={dir ?? null} stale={stale} />
           ) : error ? (
             <div className="mt-3"><ErrorNote what="Winddaten" /></div>
           ) : (
@@ -50,7 +51,7 @@ export function WindNow({ metars, error, unit }: { metars: Metar[] | null; error
           )}
         </div>
         <div className="relative w-[220px] max-w-full justify-self-center">
-          <Compass dir={dir} spread={metars && typeof dir === "number" ? spreadOf(metars, dir) : null} />
+          <Compass dir={dir} stale={stale} spread={metars && typeof dir === "number" ? spreadOf(metars, dir) : null} />
         </div>
       </div>
 
@@ -78,7 +79,7 @@ export function LiveDot({ stale }: { stale?: boolean }) {
   );
 }
 
-function WindFigures({ metar, unit, dir }: { metar: Metar; unit: WindUnit; dir: number | null }) {
+function WindFigures({ metar, unit, dir, stale }: { metar: Metar; unit: WindUnit; dir: number | null; stale: boolean }) {
   const u = UNIT_SHORT[unit];
   const speed = useCountUp(convertWind(metar.wspd, unit));
   const gustValue = metar.wgst ? convertWind(metar.wgst, unit) : 0;
@@ -101,7 +102,7 @@ function WindFigures({ metar, unit, dir }: { metar: Metar; unit: WindUnit; dir: 
         {dir !== null ? (
           <span>
             aus{" "}
-            <b className={cn("font-semibold text-foreground transition-colors duration-500", isGreen(dir) && "text-good")}>{pad3(dir)}°</b>{" "}
+            <b className={cn("font-semibold text-foreground transition-colors duration-500", !stale && isGreen(dir) && "text-good")}>{pad3(dir)}°</b>{" "}
             {cardinal(dir)}
           </span>
         ) : (

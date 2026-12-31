@@ -23,7 +23,7 @@ die **Richtung**, aus der der Wind kommt.
 - **Balken**: vom Mittelwind (Kreis) bis zu den Böen, Skala bis 35 kn.
 - **Kompass**: Die Nadel zeigt, **wohin** der Wind weht, der Kreis am anderen Ende, woher er kommt.
 - **Grüner Bereich** (20–80°, Nord-Ost): die Lieblingsrichtung am Spot. Liegt der Wind darin, werden
-  Nadel und Gradzahl grün.
+  Nadel und Gradzahl grün, außer der METAR ist **veraltet**.
 - **Fächer** um die Nadel: so stark hat die Richtung in der letzten Stunde geschwankt.
 - **VRB** statt Nadel: wechselnde Richtungen oder Windstille.
 - **Windlinien** im Hintergrund: ziehen in Windrichtung, schneller bei mehr Wind.
@@ -55,7 +55,7 @@ Es ist eine [Modellrechnung](datenquellen.md#vorhersage), keine Messung.
 | **Wassertemperatur** | letzte Messung der LUBW mit Uhrzeit |
 | **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“ |
 | **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“ |
-| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet |
+| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet; [„Veraltet“](datenquellen.md#hochwasser) bei alter Messung |
 
 ## Flugwetter EDSB
 

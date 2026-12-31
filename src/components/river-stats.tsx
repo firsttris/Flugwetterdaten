@@ -9,17 +9,23 @@ import { formatDateTime, formatNumber } from "@/lib/units";
 type Polled<T> = { data: T | null; error: Error | null };
 
 const TREND_THRESHOLD_CM = 2;
+const OUTDATED_AFTER_MS = 3 * 3600_000;
 
 const FLOOD = {
   high: { variant: "destructive", label: "Hochwasser" },
   low: { variant: "water", label: "Niedrigwasser" },
   normal: { variant: "good", label: "Normal" },
   unknown: { variant: "outline", label: "Unbekannt" },
+  outdated: { variant: "outline", label: "Veraltet" },
 } as const;
 
-export function RiverStats({ river, temp }: { river: Polled<River>; temp: Polled<WaterTemp> }) {
+export function RiverStats({ river, temp, now }: { river: Polled<River>; temp: Polled<WaterTemp>; now: number }) {
   const r = river.data;
   const trend = r?.levelYesterday == null ? null : r.level - r.levelYesterday;
+  const hasTime = !!r && !Number.isNaN(r.levelTime.getTime());
+  const outdated = !!r && !(now - r.levelTime.getTime() < OUTDATED_AFTER_MS); // ohne Messzeit auch
+  // Ein altes „Hochwasser“ bleibt als Warnung stehen, alles andere wäre eine Entwarnung
+  const flood = r && (outdated && r.floodState !== "high" ? FLOOD.outdated : FLOOD[r.floodState]);
 
   return (
     <section className="grid grid-cols-2 gap-3">
@@ -59,14 +65,14 @@ export function RiverStats({ river, temp }: { river: Polled<River>; temp: Polled
         title="Hochwasser"
         icon={<Droplet />}
         value={
-          r && (
-            <Badge variant={FLOOD[r.floodState].variant} className="text-sm">
-              {FLOOD[r.floodState].label}
+          flood && (
+            <Badge variant={flood.variant} className="text-sm">
+              {flood.label}
             </Badge>
           )
         }
         failed={!!river.error && !r}
-        sub={r && `Pegelonline · ${formatDateTime(r.levelTime)}`}
+        sub={r && `Pegelonline · ${hasTime ? formatDateTime(r.levelTime) : "Messzeit fehlt"}${outdated && hasTime ? " · veraltet" : ""}`}
       />
     </section>
   );

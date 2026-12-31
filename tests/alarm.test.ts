@@ -21,6 +21,7 @@ async function device({ forecastAlarm = true, freq = 1 } = {}) {
       list: async () => ({ keys: [...store.keys()].map((name) => ({ name })), list_complete: true }),
       get: async (name: string) => (store.has(name) ? JSON.parse(store.get(name)!) : null),
       put: async (name: string, value: string) => void store.set(name, value),
+      delete: async (name: string) => void store.delete(name),
     },
     VAPID_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey("jwk", keys.privateKey)),
     VAPID_PUBLIC_KEY: "public",
@@ -39,22 +40,23 @@ async function device({ forecastAlarm = true, freq = 1 } = {}) {
   await subscribe();
 
   let pushes = 0;
-  const run = async (now: Date, wdir: number) => {
+  const run = async (now: Date, wdir: number, { pushStatus = 201, forecastDown = false } = {}) => {
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes("aviationweather")) return Response.json([{ obsTime: now.getTime() / 1000 - 600, wdir, wspd: 17 }]);
+      if (url.includes("open-meteo") && forecastDown) return new Response(null, { status: 502 });
       if (url.includes("open-meteo"))
         return Response.json({
           hourly: { time: ["2027-01-01T13:00"], wind_speed_10m: [20], wind_gusts_10m: [28], wind_direction_10m: [45] },
           daily: { time: ["2026-12-31"], sunrise: ["2026-12-31T08:15"], sunset: ["2026-12-31T16:40"] },
         });
       pushes++;
-      return new Response(null, { status: 201 });
+      return new Response(null, { status: pushStatus });
     }) as typeof fetch;
     await runAlarm(env, now);
   };
   const message = () => (JSON.parse([...store.values()][0]) as Stored).message;
-  return { run, subscribe, message, pushes: () => pushes };
+  return { run, subscribe, message, pushes: () => pushes, registered: () => store.size };
 }
 
 const WIND = (time: string) => `17 kn aus 050° · METAR ${time} Uhr`;
@@ -95,4 +97,62 @@ test("ohne Vorhersage-Alarm kommt nur der aktuelle Wind", async () => {
   const d = await device({ forecastAlarm: false });
   await d.run(NOW, 50);
   expect(d.message().body).toBe(WIND("17:50"));
+});
+
+// Nach einem Fehlschlag wartet der Lauf eine Sekunde, weil KV nur so oft in denselben Schlüssel schreibt
+const SLOW = 20_000;
+const MORNING = (minutes: number) => at(-8 * 60 + minutes);
+
+test.each([500, 429])("nach Status %i kommt die Nachricht im nächsten Lauf, danach keine zweite", async (pushStatus) => {
+  const d = await device({ forecastAlarm: false });
+  await d.run(MORNING(0), 50, { pushStatus });
+  await d.subscribe(); // App geöffnet: der Zähler bleibt
+  await d.run(MORNING(30), 50);
+  await d.run(MORNING(60), 50);
+  expect(d.pushes()).toBe(2);
+  expect(d.message().body).toBe(WIND("10:20"));
+}, SLOW);
+
+test("nach drei Fehlschlägen ist Schluss", async () => {
+  const d = await device({ forecastAlarm: false });
+  for (let i = 0; i < 5; i++) await d.run(MORNING(i * 30), 50, { pushStatus: 503 });
+  expect(d.pushes()).toBe(3);
+}, SLOW);
+
+test.each([201, 403])("Status %i wird nicht wiederholt", async (pushStatus) => {
+  const d = await device({ forecastAlarm: false });
+  await d.run(MORNING(0), 50, { pushStatus });
+  await d.run(MORNING(30), 50);
+  expect(d.pushes()).toBe(1);
+});
+
+test.each([404, 410])("Status %i meldet das Gerät weiter ab", async (pushStatus) => {
+  const d = await device();
+  await d.run(MORNING(0), 50, { pushStatus });
+  expect(d.registered()).toBe(0);
+});
+
+test("eine fehlgeschlagene Vorhersage-Nachricht wird am selben Abend wiederholt", async () => {
+  const d = await device();
+  await d.run(NOW, 270, { pushStatus: 500 });
+  await d.run(at(30), 270);
+  await d.run(at(60), 270);
+  expect(d.pushes()).toBe(2);
+  expect(d.message().body).toBe(FORECAST);
+}, SLOW);
+
+test("ohne Open-Meteo um 18 Uhr kommt die Vorhersage in einem späteren Lauf, einmal", async () => {
+  const d = await device();
+  await d.run(NOW, 270, { forecastDown: true });
+  await d.run(at(150), 270); // 20:30
+  await d.run(at(160), 270);
+  expect(d.pushes()).toBe(1);
+  expect(d.message().body).toBe(FORECAST);
+});
+
+test("ab 21 Uhr kommt keine Vorhersage mehr", async () => {
+  const d = await device();
+  await d.run(NOW, 270, { forecastDown: true });
+  await d.run(at(180), 270);
+  expect(d.pushes()).toBe(0);
 });

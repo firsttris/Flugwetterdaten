@@ -22,7 +22,7 @@ Nord-Ost) kommt und mindestens so stark ist wie eingestellt.
 | **Ab Windstärke** | Mindest-Mittelwind, 6 bis 25 kn (in deiner Einheit angezeigt) | 12 kn |
 | **Nur tagsüber** | nur zwischen Sonnenauf- und -untergang | an |
 | **Höchstens** | „1× am Tag“ oder „alle 3 h“, solange der Wind passt | 1× am Tag |
-| **Auch bei Vorhersage** | um 18 Uhr eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; kommt am selben Tag auch eine zum aktuellen Wind, nennt die neuere beides | aus |
+| **Auch bei Vorhersage** | ab 18 Uhr einmal eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; kommt am selben Tag auch eine zum aktuellen Wind, nennt die neuere beides | aus |
 
 ## Wie die Prüfung abläuft
 
@@ -36,6 +36,12 @@ Alle 30 Minuten prüft der Server den neuesten METAR. Eine Nachricht kommt, wenn
 Sie sieht so aus: **„17 kn, Böen 24 kn aus 050° · METAR 15:50 Uhr“**, beim Vorhersage-Alarm:
 **„13–17 Uhr, bis 20 kn aus 045° (Vorhersage)“**.
 
+Klappt etwas nicht, versuchen es die nächsten Läufe erneut:
+
+- Nimmt der Push-Dienst eine Nachricht zum aktuellen Wind vorübergehend nicht an, gibt es bis zu drei
+  Versuche, solange der Wind passt.
+- Die Vorhersage wird bis 21 Uhr nachgeholt, auch wenn das Wettermodell nicht erreichbar war.
+
 > [!NOTE]
 > Zwischen Windaufkommen und Nachricht können bis zu etwa 30 Minuten liegen: So oft erscheint der
 > METAR.
@@ -45,7 +51,8 @@ Sie sieht so aus: **„17 kn, Böen 24 kn aus 050° · METAR 15:50 Uhr“**, bei
 Der Server speichert die Push-Adresse deines Browsers, die Alarm-Einstellungen mit Windeinheit, wann
 zuletzt eine Nachricht kam und die Texte dieses Tages. Kein Name, keine E-Mail, kein Standort.
 
-Schaltest du den Alarm aus, meldet die App dein Gerät ab. Löschst du die App, wird der Eintrag
+Schaltest du den Alarm aus, meldet die App dein Gerät ab. Ist der Server nicht erreichbar, bleibt der
+Alarm an und die App sagt es. Löschst du die App, wird der Eintrag
 entfernt, sobald der Push-Dienst das Gerät als abgemeldet meldet.
 
 ## Es kommt nichts an

@@ -11,5 +11,9 @@ export function isGreen(dir: number | null | undefined): dir is number {
   return typeof dir === "number" && dir >= GREEN_SECTOR.from && dir <= GREEN_SECTOR.to;
 }
 
+/** Ab diesem Alter gilt ein METAR als veraltet. */
+export const STALE_MIN = 90;
+export const isStaleMetar = (obsTime: number, now: number) => now - obsTime * 1000 > STALE_MIN * 60_000;
+
 /** Wie oft alle Daten neu geladen werden. */
 export const REFRESH_MS = 5 * 60 * 1000;
