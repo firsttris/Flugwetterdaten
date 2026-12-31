@@ -147,8 +147,8 @@ Worker für METAR/TAF und den Wind-Alarm. Details: [Entwicklung](https://wetter.
 ## 🤝 Mitmachen
 
 Issues und Pull Requests sind willkommen. Bei einem Fehler hilft: Gerät, Browser, Uhrzeit und ein
-Screenshot. Vor einem Pull Request bitte `bun run build` laufen lassen, bei
-Änderungen an der Doku auch `bun run build` und `bun run check:dist` in `website/`.
+Screenshot. Vor einem Pull Request bitte die
+[Checks](https://wetter.teufel-it.de/docs/entwicklung.html#checks) laufen lassen.
 
 ---
 

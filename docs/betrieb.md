@@ -8,7 +8,7 @@ Nach einem Merge auf `main` veröffentlichen GitHub Actions die neue Version in 
 
 | Workflow | Wann | Was |
 |---|---|---|
-| `ci.yml` | jeder Pull Request und Push auf `main` | baut die App, prüft den Worker, baut und prüft die Doku |
+| `ci.yml` | jeder Pull Request und Push auf `main` | baut und testet die App, prüft den Worker, baut und prüft die Doku |
 | `deploy.yml` | Push auf `main` | veröffentlicht App (`dist/`) und Doku (`dist/docs/`) auf GitHub Pages |
 | `deploy-worker.yml` | Push auf `main` mit Änderungen in `worker/` | Typecheck und `wrangler deploy`, setzt den privaten VAPID-Schlüssel |
 | `compat-date.yml` | Push auf `renovate/**`, der `worker/bun.lock` ändert | setzt `compatibility_date` in `worker/wrangler.toml` passend zu wrangler und startet die CI |
