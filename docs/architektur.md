@@ -81,6 +81,7 @@ Je Gerät ein Eintrag im KV-Namespace `SUBSCRIPTIONS`, Schlüssel `sub:<SHA-256 
 - Push-Adresse
 - Einstellungen: Mindestwind, tagsüber, Häufigkeit, Vorhersage-Alarm, Einheit
 - Zeitpunkt und Text der letzten Nachricht, die Texte dieses Tages
+- Zahl der heute fehlgeschlagenen Versuche zum aktuellen Wind
 
-Meldet der Push-Dienst `404` oder `410`, wird der Eintrag gelöscht. Bei Netzfehler, `429` oder `5xx` gilt
-die Nachricht nicht als verschickt.
+Meldet der Push-Dienst `404` oder `410`, wird der Eintrag gelöscht.
+Vorübergehende Fehler: [Wind-Alarm](wind-alarm.md#wie-die-prüfung-abläuft).

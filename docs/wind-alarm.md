@@ -49,7 +49,7 @@ Klappt etwas nicht, versuchen es die nächsten Läufe erneut:
 ## Datenschutz
 
 Der Server speichert die Push-Adresse deines Browsers, die Alarm-Einstellungen mit Windeinheit, wann
-zuletzt eine Nachricht kam und die Texte dieses Tages. Kein Name, keine E-Mail, kein Standort.
+zuletzt eine Nachricht kam, die Texte dieses Tages und wie oft der Versand heute fehlschlug. Kein Name, keine E-Mail, kein Standort.
 
 Schaltest du den Alarm aus, meldet die App dein Gerät ab. Ist der Server nicht erreichbar, bleibt der
 Alarm an und die App sagt es. Löschst du die App, wird der Eintrag
