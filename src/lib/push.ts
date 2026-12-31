@@ -87,11 +87,14 @@ export function registerServiceWorker() {
   });
 }
 
-/** Service Worker abmelden, Caches leeren und neu laden. */
+/**
+ * Caches leeren, Service Worker aktualisieren und neu laden. Abgemeldet wird er nicht: Mit ihm endete
+ * die Push-Anmeldung und damit der Wind-Alarm, ohne dass die App davon erfährt.
+ */
 export async function resetApp() {
   if ("serviceWorker" in navigator) {
     const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
+    await Promise.allSettled(regs.map((r) => r.update()));
   }
   if ("caches" in window) {
     const names = await caches.keys();

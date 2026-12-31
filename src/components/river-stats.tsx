@@ -10,6 +10,13 @@ type Polled<T> = { data: T | null; error: Error | null };
 
 const TREND_THRESHOLD_CM = 2;
 
+const FLOOD = {
+  high: { variant: "destructive", label: "Hochwasser" },
+  low: { variant: "water", label: "Niedrigwasser" },
+  normal: { variant: "good", label: "Normal" },
+  unknown: { variant: "outline", label: "Unbekannt" },
+} as const;
+
 export function RiverStats({ river, temp }: { river: Polled<River>; temp: Polled<WaterTemp> }) {
   const r = river.data;
   const trend = r?.levelYesterday == null ? null : r.level - r.levelYesterday;
@@ -53,8 +60,8 @@ export function RiverStats({ river, temp }: { river: Polled<River>; temp: Polled
         icon={<Droplet />}
         value={
           r && (
-            <Badge variant={r.floodState === "high" ? "destructive" : r.floodState === "low" ? "water" : "good"} className="text-sm">
-              {r.floodState === "high" ? "Hochwasser" : r.floodState === "low" ? "Niedrigwasser" : "Normal"}
+            <Badge variant={FLOOD[r.floodState].variant} className="text-sm">
+              {FLOOD[r.floodState].label}
             </Badge>
           )
         }

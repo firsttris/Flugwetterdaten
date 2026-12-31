@@ -37,6 +37,7 @@ Vor jedem Push:
 
 ```bash
 bun run build                                 # Typecheck und Build der App
+bun run test                                  # Tests
 (cd worker && bun run typecheck)              # Worker
 (cd website && bun install && bun run build && bun run typecheck && bun run check:dist)  # Doku
 ```

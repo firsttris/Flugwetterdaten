@@ -55,7 +55,7 @@ Es ist eine [Modellrechnung](datenquellen.md#vorhersage), keine Messung.
 | **Wassertemperatur** | letzte Messung der LUBW mit Uhrzeit |
 | **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“ |
 | **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“ |
-| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Normal“ steht auch da, wenn Pegelonline nichts einordnet |
+| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet |
 
 ## Flugwetter EDSB
 

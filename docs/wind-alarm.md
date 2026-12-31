@@ -22,7 +22,7 @@ Nord-Ost) kommt und mindestens so stark ist wie eingestellt.
 | **Ab Windstärke** | Mindest-Mittelwind, 6 bis 25 kn (in deiner Einheit angezeigt) | 12 kn |
 | **Nur tagsüber** | nur zwischen Sonnenauf- und -untergang | an |
 | **Höchstens** | „1× am Tag“ oder „alle 3 h“, solange der Wind passt | 1× am Tag |
-| **Auch bei Vorhersage** | um 18 Uhr eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; sie entfällt, wenn gleichzeitig eine zum aktuellen Wind kommt | aus |
+| **Auch bei Vorhersage** | um 18 Uhr eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; kommt gleichzeitig eine zum aktuellen Wind, steht beides in einer Nachricht | aus |
 
 ## Wie die Prüfung abläuft
 

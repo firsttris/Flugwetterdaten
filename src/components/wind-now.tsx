@@ -128,7 +128,7 @@ function WindFigures({ metar, unit, dir }: { metar: Metar; unit: WindUnit; dir: 
             </span>
           ))}
           <span className="absolute right-0">
-            {convertWind(30, unit)} {u}
+            {convertWind(RANGE_MAX, unit)} {u}
           </span>
         </div>
       </div>

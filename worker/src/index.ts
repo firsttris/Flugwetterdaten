@@ -227,15 +227,15 @@ export async function runAlarm(env: Env, now = new Date()) {
         changed = true;
       }
       // 2. Vorhersage für morgen (einmal am Abend)
-      else if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
+      if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
         const w = tomorrowWindow(fc, tomorrow, p.minWind);
         sub.lastForecastDay = today;
         changed = true;
         if (w) {
-          msg = {
-            title: "Rheinmünster Wind morgen",
-            body: `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`,
-          };
+          const body = `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`;
+          // Der Push ist leer und eine neue Nachricht ersetzt die alte: Kommt auch der aktuelle Wind,
+          // muss beides in einer Nachricht stehen
+          msg = msg ? { title: msg.title, body: `${msg.body}\nMorgen ${body}` } : { title: "Rheinmünster Wind morgen", body };
         }
       }
 

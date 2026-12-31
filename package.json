@@ -9,6 +9,7 @@
     "build": "tsc -b && bun --bun vite build",
     "preview": "bun --bun vite preview",
     "typecheck": "tsc -b",
+    "test": "bun test tests",
     "vapid": "bun worker/scripts/vapid.mjs",
     "screenshots": "scripts/screenshots.sh",
     "icons": "bun scripts/app-icons.mjs"
