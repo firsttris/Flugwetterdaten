@@ -229,56 +229,63 @@ export async function runAlarm(env: Env, now = new Date()) {
     cursor = page.list_complete ? undefined : page.cursor;
 
     for (const { name } of page.keys) {
-      const sub = await env.SUBSCRIPTIONS.get<Subscription>(name, "json");
-      if (!sub) continue;
-      const p = sub.prefs;
-      let current: string | undefined;
-      let forecast: string | undefined;
-      let changed = false;
-      const before = { lastSent: sub.lastSent, lastSentDay: sub.lastSentDay, lastForecastDay: sub.lastForecastDay };
-      const failed = sub.failures?.day === today ? sub.failures.count : 0;
+      // Ein Fehler bei einem Gerät darf die anderen nicht treffen
+      try {
+        const sub = await env.SUBSCRIPTIONS.get<Subscription>(name, "json");
+        if (!sub) continue;
+        const p = sub.prefs;
+        let current: string | undefined;
+        let forecast: string | undefined;
+        let changed = false;
+        const before = { lastSent: sub.lastSent, lastSentDay: sub.lastSentDay, lastForecastDay: sub.lastForecastDay };
+        const failed = sub.failures?.day === today ? sub.failures.count : 0;
 
-      // 1. Aktueller Wind
-      const throttled = p.freq === 1 ? sub.lastSentDay === today : now.getTime() - sub.lastSent < p.freq * 3600_000 - 5 * 60_000;
-      if (metarFresh && isGreen(metar.wdir) && metar.wspd >= p.minWind && (!p.daytime || daylight) && !throttled) {
-        current = `${wind(metar.wspd, p.unit)}${metar.wgst ? `, Böen ${wind(metar.wgst, p.unit)}` : ""} aus ${deg(metar.wdir)} · METAR ${local(new Date(metar.obsTime * 1000)).time} Uhr`;
-        sub.lastSent = now.getTime();
-        sub.lastSentDay = today;
-        changed = true;
-      }
-      // 2. Vorhersage für morgen (einmal am Abend)
-      if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
-        const w = tomorrowWindow(fc, tomorrow, p.minWind);
-        sub.lastForecastDay = today;
-        changed = true;
-        if (w) forecast = `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`;
-      }
-
-      if (!changed) continue;
-      const send = Boolean(current || forecast);
-      if (send) {
-        const earlier = sub.texts?.day === today ? sub.texts : undefined;
-        sub.texts = { day: today, current: current ?? earlier?.current, forecast: forecast ?? earlier?.forecast };
-        sub.message = compose(sub.texts, Boolean(current));
-      }
-      if (current) delete sub.failures;
-      await env.SUBSCRIPTIONS.put(name, JSON.stringify(sub));
-      if (!send) continue;
-
-      const status = await sendPush(sub.endpoint, env).catch((err) => {
-        console.error("Push fehlgeschlagen", err);
-        return 0;
-      });
-      if (status === 404 || status === 410) await env.SUBSCRIPTIONS.delete(name); // Gerät abgemeldet
-      // Vorübergehend (Netz, 429, 5xx): nicht als verschickt merken, ein späterer Lauf versucht es neu
-      else if (status === 0 || status === 429 || status >= 500) {
-        if (current && failed + 1 < MAX_ATTEMPTS) {
-          sub.lastSent = before.lastSent;
-          sub.lastSentDay = before.lastSentDay;
-          sub.failures = { day: today, count: failed + 1 };
+        // 1. Aktueller Wind
+        const throttled = p.freq === 1 ? sub.lastSentDay === today : now.getTime() - sub.lastSent < p.freq * 3600_000 - 5 * 60_000;
+        if (metarFresh && isGreen(metar.wdir) && metar.wspd >= p.minWind && (!p.daytime || daylight) && !throttled) {
+          current = `${wind(metar.wspd, p.unit)}${metar.wgst ? `, Böen ${wind(metar.wgst, p.unit)}` : ""} aus ${deg(metar.wdir)} · METAR ${local(new Date(metar.obsTime * 1000)).time} Uhr`;
+          sub.lastSent = now.getTime();
+          sub.lastSentDay = today;
+          changed = true;
         }
-        if (forecast) sub.lastForecastDay = before.lastForecastDay;
-        retries.push([name, sub]);
+        // 2. Vorhersage für morgen (einmal am Abend)
+        if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
+          const w = tomorrowWindow(fc, tomorrow, p.minWind);
+          sub.lastForecastDay = today;
+          changed = true;
+          if (w) forecast = `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`;
+        }
+
+        if (!changed) continue;
+        const send = Boolean(current || forecast);
+        if (send) {
+          const earlier = sub.texts?.day === today ? sub.texts : undefined;
+          sub.texts = { day: today, current: current ?? earlier?.current, forecast: forecast ?? earlier?.forecast };
+          sub.message = compose(sub.texts, Boolean(current));
+          // Die Nachricht nennt die Vorhersage von heute: Kommt sie an, ist auch die Vorhersage verschickt
+          if (sub.texts.forecast) sub.lastForecastDay = today;
+        }
+        if (current) delete sub.failures;
+        await env.SUBSCRIPTIONS.put(name, JSON.stringify(sub));
+        if (!send) continue;
+
+        const status = await sendPush(sub.endpoint, env).catch((err) => {
+          console.error("Push fehlgeschlagen", err);
+          return 0;
+        });
+        if (status === 404 || status === 410) await env.SUBSCRIPTIONS.delete(name); // Gerät abgemeldet
+        // Vorübergehend (Netz, 429, 5xx): nicht als verschickt merken, ein späterer Lauf versucht es neu
+        else if (status === 0 || status === 429 || status >= 500) {
+          if (current && failed + 1 < MAX_ATTEMPTS) {
+            sub.lastSent = before.lastSent;
+            sub.lastSentDay = before.lastSentDay;
+            sub.failures = { day: today, count: failed + 1 };
+          }
+          if (sub.texts?.forecast) sub.lastForecastDay = before.lastForecastDay;
+          retries.push([name, sub]);
+        }
+      } catch (err) {
+        console.error("Wind-Alarm für ein Gerät fehlgeschlagen", err);
       }
     }
   } while (cursor);
@@ -286,7 +293,15 @@ export async function runAlarm(env: Env, now = new Date()) {
   if (!retries.length) return;
   // KV nimmt je Schlüssel nur einen Schreibzugriff pro Sekunde an
   await new Promise((resolve) => setTimeout(resolve, 1100));
-  for (const [name, sub] of retries) await env.SUBSCRIPTIONS.put(name, JSON.stringify(sub)).catch((err) => console.error("Merken für den nächsten Versuch fehlgeschlagen", err));
+  for (const [name, { lastSent, lastSentDay, lastForecastDay, failures }] of retries) {
+    try {
+      // Neu lesen: Inzwischen kann das Gerät abgemeldet oder anders eingestellt sein
+      const sub = await env.SUBSCRIPTIONS.get<Subscription>(name, "json");
+      if (sub) await env.SUBSCRIPTIONS.put(name, JSON.stringify({ ...sub, lastSent, lastSentDay, lastForecastDay, failures }));
+    } catch (err) {
+      console.error("Merken für den nächsten Versuch fehlgeschlagen", err);
+    }
+  }
 }
 
 // --- Einstieg --------------------------------------------------------------

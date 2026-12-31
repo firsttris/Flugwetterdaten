@@ -33,3 +33,8 @@ test("ein älterer METAR ist nicht mehr grün", () => {
   expect(html).not.toMatch(greenNumber);
   expect(html).not.toContain(greenNeedle);
 });
+
+test("der Punkt neben „Wind jetzt“ pulsiert nur bei frischem METAR", () => {
+  expect(windNow(90)).toContain("animate-live-ping");
+  expect(windNow(91)).not.toContain("animate-live-ping");
+});

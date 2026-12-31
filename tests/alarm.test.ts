@@ -16,11 +16,15 @@ type Stored = { prefs: object; message: { title: string; body: string } };
 async function device({ forecastAlarm = true, freq = 1 } = {}) {
   const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
   const store = new Map<string, string>();
+  let broken = "";
   const env = {
     SUBSCRIPTIONS: {
       list: async () => ({ keys: [...store.keys()].map((name) => ({ name })), list_complete: true }),
       get: async (name: string) => (store.has(name) ? JSON.parse(store.get(name)!) : null),
-      put: async (name: string, value: string) => void store.set(name, value),
+      put: async (name: string, value: string) => {
+        if (broken && value.includes(broken)) throw new Error("KV PUT failed");
+        store.set(name, value);
+      },
       delete: async (name: string) => void store.delete(name),
     },
     VAPID_PRIVATE_KEY: JSON.stringify(await crypto.subtle.exportKey("jwk", keys.privateKey)),
@@ -28,19 +32,15 @@ async function device({ forecastAlarm = true, freq = 1 } = {}) {
     VAPID_SUBJECT: "https://example.org",
   } as unknown as Env;
 
-  const subscribe = () =>
-    worker.fetch(
-      new Request("https://worker.example/subscribe", {
-        method: "POST",
-        body: JSON.stringify({ subscription: { endpoint: "https://push.example/1" }, prefs: { minWind: 12, daytime: false, freq, forecastAlarm, unit: "kn" } }),
-      }),
-      env,
-      {} as ExecutionContext,
-    );
+  const post = (path: string, body: object) =>
+    worker.fetch(new Request(`https://worker.example${path}`, { method: "POST", body: JSON.stringify(body) }), env, {} as ExecutionContext);
+  const subscribe = ({ endpoint = "https://push.example/1", minWind = 12 } = {}) =>
+    post("/subscribe", { subscription: { endpoint }, prefs: { minWind, daytime: false, freq, forecastAlarm, unit: "kn" } });
+  const unsubscribe = () => post("/unsubscribe", { endpoint: "https://push.example/1" });
   await subscribe();
 
   let pushes = 0;
-  const run = async (now: Date, wdir: number, { pushStatus = 201, forecastDown = false } = {}) => {
+  const run = async (now: Date, wdir: number, { pushStatus = 201, forecastDown = false, during = async (): Promise<unknown> => {} } = {}) => {
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes("aviationweather")) return Response.json([{ obsTime: now.getTime() / 1000 - 600, wdir, wspd: 17 }]);
@@ -51,12 +51,15 @@ async function device({ forecastAlarm = true, freq = 1 } = {}) {
           daily: { time: ["2026-12-31"], sunrise: ["2026-12-31T08:15"], sunset: ["2026-12-31T16:40"] },
         });
       pushes++;
+      await during();
       return new Response(null, { status: pushStatus });
     }) as typeof fetch;
     await runAlarm(env, now);
   };
   const message = () => (JSON.parse([...store.values()][0]) as Stored).message;
-  return { run, subscribe, message, pushes: () => pushes, registered: () => store.size };
+  const records = () => [...store.values()].map((value) => JSON.parse(value) as { endpoint: string; prefs: { minWind: number }; lastSentDay: string });
+  const breakWrites = (endpoint: string) => void (broken = endpoint);
+  return { run, subscribe, unsubscribe, message, records, breakWrites, pushes: () => pushes, registered: () => store.size };
 }
 
 const WIND = (time: string) => `17 kn aus 050° · METAR ${time} Uhr`;
@@ -156,3 +159,42 @@ test("ab 21 Uhr kommt keine Vorhersage mehr", async () => {
   await d.run(at(180), 270);
   expect(d.pushes()).toBe(0);
 });
+
+test("wer sich während eines Fehlschlags abmeldet, bleibt abgemeldet", async () => {
+  const d = await device({ forecastAlarm: false });
+  await d.run(MORNING(0), 50, { pushStatus: 500, during: d.unsubscribe });
+  expect(d.registered()).toBe(0);
+}, SLOW);
+
+test("während eines Fehlschlags geänderte Einstellungen bleiben", async () => {
+  const d = await device({ forecastAlarm: false });
+  await d.run(MORNING(0), 50, { pushStatus: 500, during: () => d.subscribe({ minWind: 25 }) });
+  expect(d.records()[0]).toMatchObject({ prefs: { minWind: 25 }, lastSentDay: "" });
+}, SLOW);
+
+test("ein Speicherfehler bei einem Gerät trifft die anderen nicht", async () => {
+  const d = await device({ forecastAlarm: false });
+  await d.subscribe({ endpoint: "https://push.example/2" });
+  await d.subscribe({ endpoint: "https://push.example/3" });
+  d.breakWrites("push.example/2");
+  await d.run(MORNING(0), 50, { pushStatus: 500 });
+  expect(d.pushes()).toBe(2); // 1 und 3
+  expect(d.records()[0].lastSentDay).toBe(""); // 1 wird wiederholt
+}, SLOW);
+
+test("eine mit dem aktuellen Wind zugestellte Vorhersage kommt nicht noch einmal", async () => {
+  const d = await device();
+  await d.run(NOW, 270, { pushStatus: 500 });
+  await d.run(at(30), 50, { forecastDown: true });
+  expect(d.message().body).toBe(`${WIND("18:20")}\nMorgen ${FORECAST}`);
+  await d.run(at(60), 50);
+  expect(d.pushes()).toBe(2);
+}, SLOW);
+
+test("scheitert auch diese Nachricht, wird die Vorhersage weiter nachgeholt", async () => {
+  const d = await device();
+  await d.run(NOW, 270, { pushStatus: 500 });
+  await d.run(at(30), 50, { forecastDown: true, pushStatus: 500 });
+  await d.run(at(60), 270);
+  expect(d.pushes()).toBe(3);
+}, SLOW);
