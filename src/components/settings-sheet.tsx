@@ -66,7 +66,11 @@ export function SettingsSheet({
         <div className="flex flex-col gap-6 px-5 py-4">
           <SheetHeader>
             <SheetTitle>Einstellungen</SheetTitle>
-            <SheetDescription>Werden nur auf diesem Gerät gespeichert.</SheetDescription>
+            <SheetDescription>
+              {settings.alarm
+                ? "Werden auf diesem Gerät gespeichert. Die Einstellungen zum Wind-Alarm und die Windeinheit gehen auch an den Server."
+                : "Werden nur auf diesem Gerät gespeichert."}
+            </SheetDescription>
           </SheetHeader>
 
           <Group title="Wind-Alarm">

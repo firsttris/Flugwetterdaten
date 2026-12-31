@@ -58,8 +58,8 @@ höher ist **steigend**, mehr als 2 cm tiefer **fallend**, sonst **stabil**.
 ## Hochwasser
 
 Die App zeigt **Hochwasser**, **Niedrigwasser** oder **Normal** nach der Einordnung von Pegelonline
-(Mittelniedrig- und Mittelhochwasser, Hoch- und Niedrigwassermarken). Fehlt die Einordnung, steht auch
-„Normal“ da.
+(Mittelniedrig- und Mittelhochwasser, Hoch- und Niedrigwassermarken). Fehlt die Einordnung, steht
+„Unbekannt“ da.
 
 ## Strömung
 

@@ -27,6 +27,7 @@ public/              statische Dateien: Manifest, Icons, Service Worker, Screens
 worker/              Cloudflare Worker (METAR/TAF-Proxy, Wind-Alarm)
 docs/                diese Dokumentation und die Bilder für README und Doku
 website/             baut docs/ als Website (Astro Starlight mit @speicherstadt/docs)
+tests/               Tests (bun run test)
 scripts/             Icons, Screenshots, Demo-Daten, Social Preview
 .github/workflows/   CI, Deployment von App, Doku und Worker, Screenshots
 ```
@@ -37,6 +38,7 @@ Vor jedem Push:
 
 ```bash
 bun run build                                 # Typecheck und Build der App
+bun run test                                  # Tests
 (cd worker && bun run typecheck)              # Worker
 (cd website && bun install && bun run build && bun run typecheck && bun run check:dist)  # Doku
 ```

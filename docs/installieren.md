@@ -33,7 +33,7 @@ App Store.
 ## Aktualisieren
 
 Du musst nichts tun: Bei jedem Öffnen lädt die neueste Version. Hängt etwas, hilft Einstellungen →
-**App zurücksetzen**. Das leert den Cache und lädt neu, deine Einstellungen bleiben.
+**App zurücksetzen**. Das leert den Cache und lädt neu, deine Einstellungen und der Wind-Alarm bleiben.
 
 ## Deinstallieren
 

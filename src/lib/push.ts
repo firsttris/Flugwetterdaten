@@ -52,6 +52,16 @@ export async function enablePush(settings: Settings): Promise<void> {
   await post("/subscribe", { subscription: sub.toJSON(), prefs: prefsFor(settings) });
 }
 
+/**
+ * Meldet das Gerät bei eingeschaltetem Alarm neu an, auch wenn der Browser schon eine Anmeldung hat:
+ * Ob der Server sie kennt, weiß die App nicht. Nur mit schon erteilter Erlaubnis, sonst fragte sie
+ * ungebeten.
+ */
+export async function restorePush(settings: Settings): Promise<void> {
+  if (!settings.alarm || !pushSupported() || Notification.permission !== "granted") return;
+  await enablePush(settings);
+}
+
 /** Schickt geänderte Einstellungen an den Worker, falls das Gerät angemeldet ist. */
 export async function syncPushPrefs(settings: Settings): Promise<void> {
   if (!pushSupported()) return;
@@ -87,11 +97,14 @@ export function registerServiceWorker() {
   });
 }
 
-/** Service Worker abmelden, Caches leeren und neu laden. */
+/**
+ * Caches leeren, Service Worker aktualisieren und neu laden. Abgemeldet wird er nicht: Mit ihm endete
+ * die Push-Anmeldung und damit der Wind-Alarm, ohne dass die App davon erfährt.
+ */
 export async function resetApp() {
   if ("serviceWorker" in navigator) {
     const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
+    await Promise.allSettled(regs.map((r) => r.update()));
   }
   if ("caches" in window) {
     const names = await caches.keys();

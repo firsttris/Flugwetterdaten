@@ -55,7 +55,11 @@ type Subscription = {
   lastSentDay: string; // YYYY-MM-DD (Ortszeit)
   lastForecastDay: string;
   message: { title: string; body: string } | null;
+  texts?: DayTexts;
 };
+
+/** Die Texte eines Tages. Jede Nachricht nennt beide, weil sie die vorige ersetzt. */
+type DayTexts = { day: string; current?: string; forecast?: string };
 
 // --- Hilfsfunktionen -------------------------------------------------------
 
@@ -134,6 +138,7 @@ async function subscribe(request: Request, env: Env) {
     lastSentDay: existing?.lastSentDay ?? "",
     lastForecastDay: existing?.lastForecastDay ?? "",
     message: existing?.message ?? null,
+    texts: existing?.texts,
   };
   await env.SUBSCRIPTIONS.put(key, JSON.stringify(sub));
   return json({ ok: true });
@@ -153,6 +158,15 @@ async function message(url: URL, env: Env) {
 }
 
 // --- Wind-Alarm ------------------------------------------------------------
+
+/**
+ * Der Push ist leer, der Server hält nur eine Nachricht und eine neue Benachrichtigung ersetzt die
+ * alte. Das Neue steht vorn, der andere Text des Tages dahinter.
+ */
+function compose({ current, forecast }: DayTexts, currentIsNew: boolean) {
+  if (currentIsNew) return { title: "Rheinmünster Wind", body: [current, forecast && `Morgen ${forecast}`].filter(Boolean).join("\n") };
+  return { title: "Rheinmünster Wind morgen", body: [forecast, current && `Heute: ${current}`].filter(Boolean).join("\n") };
+}
 
 type OpenMeteo = {
   hourly: { time: string[]; wind_speed_10m: number[]; wind_gusts_10m: number[]; wind_direction_10m: number[] };
@@ -212,37 +226,35 @@ export async function runAlarm(env: Env, now = new Date()) {
       const sub = await env.SUBSCRIPTIONS.get<Subscription>(name, "json");
       if (!sub) continue;
       const p = sub.prefs;
-      let msg: Subscription["message"] = null;
+      let current: string | undefined;
+      let forecast: string | undefined;
       let changed = false;
 
       // 1. Aktueller Wind
       const throttled = p.freq === 1 ? sub.lastSentDay === today : now.getTime() - sub.lastSent < p.freq * 3600_000 - 5 * 60_000;
       if (metarFresh && isGreen(metar.wdir) && metar.wspd >= p.minWind && (!p.daytime || daylight) && !throttled) {
-        msg = {
-          title: "Rheinmünster Wind",
-          body: `${wind(metar.wspd, p.unit)}${metar.wgst ? `, Böen ${wind(metar.wgst, p.unit)}` : ""} aus ${deg(metar.wdir)} · METAR ${local(new Date(metar.obsTime * 1000)).time} Uhr`,
-        };
+        current = `${wind(metar.wspd, p.unit)}${metar.wgst ? `, Böen ${wind(metar.wgst, p.unit)}` : ""} aus ${deg(metar.wdir)} · METAR ${local(new Date(metar.obsTime * 1000)).time} Uhr`;
         sub.lastSent = now.getTime();
         sub.lastSentDay = today;
         changed = true;
       }
       // 2. Vorhersage für morgen (einmal am Abend)
-      else if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
+      if (forecastSlot && p.forecastAlarm && fc && sub.lastForecastDay !== today) {
         const w = tomorrowWindow(fc, tomorrow, p.minWind);
         sub.lastForecastDay = today;
         changed = true;
-        if (w) {
-          msg = {
-            title: "Rheinmünster Wind morgen",
-            body: `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`,
-          };
-        }
+        if (w) forecast = `${w.from}–${w.to} Uhr, bis ${wind(w.peak.spd, p.unit)} aus ${deg(w.peak.dir)} (Vorhersage)`;
       }
 
       if (!changed) continue;
-      if (msg) sub.message = msg;
+      const send = Boolean(current || forecast);
+      if (send) {
+        const earlier = sub.texts?.day === today ? sub.texts : undefined;
+        sub.texts = { day: today, current: current ?? earlier?.current, forecast: forecast ?? earlier?.forecast };
+        sub.message = compose(sub.texts, Boolean(current));
+      }
       await env.SUBSCRIPTIONS.put(name, JSON.stringify(sub));
-      if (!msg) continue;
+      if (!send) continue;
 
       const status = await sendPush(sub.endpoint, env).catch((err) => {
         console.error("Push fehlgeschlagen", err);

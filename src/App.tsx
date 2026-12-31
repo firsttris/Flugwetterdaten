@@ -8,7 +8,7 @@ import { LiveDot, WindNow } from "@/components/wind-now";
 import { useNow, usePolling } from "@/hooks/use-polling";
 import { useSettings } from "@/hooks/use-settings";
 import { fetchForecast, fetchMetar, fetchRiver, fetchTaf, fetchWaterTemp } from "@/lib/api";
-import { syncPushPrefs } from "@/lib/push";
+import { restorePush, syncPushPrefs } from "@/lib/push";
 import { convertWind, formatTime, minutesAgo, pad3, UNIT_SHORT } from "@/lib/units";
 
 const STALE_MIN = 90;
@@ -26,6 +26,11 @@ export default function App() {
   const obs = latest ? new Date(latest.obsTime * 1000) : null;
   const stale = obs ? now - obs.getTime() > STALE_MIN * 60_000 : false;
   const u = UNIT_SHORT[settings.unit];
+
+  // Beim Öffnen neu anmelden, falls Browser oder Server die Push-Anmeldung verloren haben
+  useEffect(() => {
+    restorePush(settings).catch(console.error);
+  }, []);
 
   // Geänderte Alarm-Einstellungen an den Worker schicken (kurz gesammelt)
   const firstRun = useRef(true);

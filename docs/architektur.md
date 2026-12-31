@@ -80,6 +80,6 @@ Je Gerät ein Eintrag im KV-Namespace `SUBSCRIPTIONS`, Schlüssel `sub:<SHA-256 
 
 - Push-Adresse
 - Einstellungen: Mindestwind, tagsüber, Häufigkeit, Vorhersage-Alarm, Einheit
-- Zeitpunkt und Text der letzten Nachricht
+- Zeitpunkt und Text der letzten Nachricht, die Texte dieses Tages
 
 Meldet der Push-Dienst `404` oder `410`, wird der Eintrag gelöscht.
