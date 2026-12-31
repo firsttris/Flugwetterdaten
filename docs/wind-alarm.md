@@ -58,8 +58,8 @@ erlauben. Auf dem iPhone die installierte App verwenden.
 - Kam der Wind wirklich aus 20–80° und über der Schwelle? Zum Ausprobieren die Schwelle kurz niedrig
   stellen.
 - Ist „1× am Tag“ für heute verbraucht?
-- Alarm aus- und wieder einschalten, das meldet das Gerät neu an. Fehlt die Anmeldung ganz, holt die
-  App sie schon beim Öffnen nach.
+- Alarm aus- und wieder einschalten, das meldet das Gerät neu an. Ist der Alarm an und sind
+  Benachrichtigungen erlaubt, meldet die App es auch bei jedem Öffnen neu an.
 
 **Schalter lässt sich nicht einschalten:** Die Meldung darunter nennt den Grund, etwa dass der Browser
 keine Push-Nachrichten kann.

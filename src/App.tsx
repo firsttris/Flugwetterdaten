@@ -27,7 +27,7 @@ export default function App() {
   const stale = obs ? now - obs.getTime() > STALE_MIN * 60_000 : false;
   const u = UNIT_SHORT[settings.unit];
 
-  // Fehlende Push-Anmeldung beim Öffnen nachholen
+  // Beim Öffnen neu anmelden, falls Browser oder Server die Push-Anmeldung verloren haben
   useEffect(() => {
     restorePush(settings).catch(console.error);
   }, []);

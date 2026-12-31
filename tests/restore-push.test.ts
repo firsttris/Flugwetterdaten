@@ -12,16 +12,19 @@ afterEach(() => {
   }
 });
 
-function browser({ subscribed = false, permission = "granted" } = {}) {
+function browser({ permission = "granted", failures = 0 } = {}) {
   const posts: string[] = [];
-  let subscription = subscribed ? { toJSON: () => ({ endpoint: "https://push.example/alt" }) } : null;
+  let subscription: { toJSON: () => object } | null = null;
   const pushManager = {
     getSubscription: async () => subscription,
     subscribe: async () => (subscription = { toJSON: () => ({ endpoint: "https://push.example/neu" }) }),
   };
   const Notification = { permission, requestPermission: async () => permission };
   const fetch = async (url: string, init?: RequestInit) => {
-    if (init?.body) posts.push(String(init.body));
+    if (init?.body) {
+      if (failures-- > 0) return new Response(null, { status: 500 });
+      posts.push(String(init.body));
+    }
     return Response.json({ vapidPublicKey: "AAAA" });
   };
   const values = { navigator: { serviceWorker: { ready: Promise.resolve({ pushManager }) } }, window: { PushManager: true, Notification }, Notification, fetch };
@@ -37,10 +40,16 @@ test("fehlt bei eingeschaltetem Alarm die Push-Anmeldung, wird sie nachgeholt", 
   expect(posts.join()).toContain("https://push.example/neu");
 });
 
-test("nichts zu tun bei ausgeschaltetem Alarm, vorhandener Anmeldung oder fehlender Erlaubnis", async () => {
+test("scheitert die Anmeldung beim Server, klappt sie beim nächsten Öffnen", async () => {
+  const posts = browser({ failures: 1 });
+  await expect(restorePush(on)).rejects.toThrow("500");
+  await restorePush(on);
+  expect(posts.join()).toContain("https://push.example/neu");
+});
+
+test("nichts zu tun bei ausgeschaltetem Alarm oder fehlender Erlaubnis", async () => {
   for (const [setup, settings] of [
     [{}, DEFAULT_SETTINGS],
-    [{ subscribed: true }, on],
     [{ permission: "default" }, on],
   ] as const) {
     const posts = browser(setup);
