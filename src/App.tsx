@@ -7,11 +7,10 @@ import { SettingsSheet } from "@/components/settings-sheet";
 import { LiveDot, WindNow } from "@/components/wind-now";
 import { useNow, usePolling } from "@/hooks/use-polling";
 import { useSettings } from "@/hooks/use-settings";
+import { isStaleMetar } from "@/lib/config";
 import { fetchForecast, fetchMetar, fetchRiver, fetchTaf, fetchWaterTemp } from "@/lib/api";
 import { restorePush, syncPushPrefs } from "@/lib/push";
 import { convertWind, formatTime, minutesAgo, pad3, UNIT_SHORT } from "@/lib/units";
-
-const STALE_MIN = 90;
 
 export default function App() {
   const [settings, update] = useSettings();
@@ -24,7 +23,7 @@ export default function App() {
 
   const latest = metar.data?.[0] ?? null;
   const obs = latest ? new Date(latest.obsTime * 1000) : null;
-  const stale = obs ? now - obs.getTime() > STALE_MIN * 60_000 : false;
+  const stale = latest ? isStaleMetar(latest.obsTime, now) : false;
   const u = UNIT_SHORT[settings.unit];
 
   // Beim Öffnen neu anmelden, falls Browser oder Server die Push-Anmeldung verloren haben
@@ -66,9 +65,9 @@ export default function App() {
         <SettingsSheet settings={settings} update={update} testMessage={testMessage} />
       </header>
 
-      <WindNow metars={metar.data} error={metar.error} unit={settings.unit} />
+      <WindNow metars={metar.data} error={metar.error} unit={settings.unit} now={now} />
       <Forecast data={forecast.data} error={forecast.error} unit={settings.unit} now={now} />
-      <RiverStats river={river} temp={temp} />
+      <RiverStats river={river} temp={temp} now={now} />
       {settings.showFlightWeather && (
         <FlightWeather metar={latest} taf={taf.data} error={metar.error} sun={forecast.data?.days[0]} unit={settings.unit} />
       )}

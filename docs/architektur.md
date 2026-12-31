@@ -66,7 +66,7 @@ Endpunkte in `worker/src/index.ts`:
 | `POST /unsubscribe` | Gerät abmelden |
 | `GET /message?endpoint=…` | Text der letzten Nachricht für dieses Gerät |
 
-Ein **Cron alle 30 Minuten** (`runAlarm`) prüft den METAR und um 18 Uhr die Vorhersage, siehe
+Ein **Cron alle 30 Minuten** (`runAlarm`) prüft den METAR und ab 18 Uhr die Vorhersage, siehe
 [Wind-Alarm](wind-alarm.md#wie-die-prüfung-abläuft).
 
 ### Push ohne Inhalt
@@ -81,5 +81,7 @@ Je Gerät ein Eintrag im KV-Namespace `SUBSCRIPTIONS`, Schlüssel `sub:<SHA-256 
 - Push-Adresse
 - Einstellungen: Mindestwind, tagsüber, Häufigkeit, Vorhersage-Alarm, Einheit
 - Zeitpunkt und Text der letzten Nachricht, die Texte dieses Tages
+- Zahl der heute fehlgeschlagenen Versuche zum aktuellen Wind
 
 Meldet der Push-Dienst `404` oder `410`, wird der Eintrag gelöscht.
+Vorübergehende Fehler: [Wind-Alarm](wind-alarm.md#wie-die-prüfung-abläuft).

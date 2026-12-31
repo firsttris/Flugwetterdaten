@@ -24,10 +24,11 @@ const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
  * Windkompass im Stil eines Instruments.
  * `dir`: Herkunftsrichtung (die Nadel zeigt, wohin der Wind weht), `null` = umlaufend (VRB),
  * `undefined` = nur Skala. `spread`: Schwankung der Richtung als [von, bis] in Grad.
+ * `stale`: veraltete Richtung, die Nadel wird dann nicht grün.
  */
-export function Compass({ dir, spread, className }: { dir?: number | null; spread?: [number, number] | null; className?: string }) {
+export function Compass({ dir, spread, stale, className }: { dir?: number | null; spread?: [number, number] | null; stale?: boolean; className?: string }) {
   const id = useId().replace(/:/g, "");
-  const green = isGreen(dir);
+  const green = !stale && isGreen(dir);
   const color = green ? "var(--good)" : "var(--foreground)";
   const angle = useNeedleAngle(typeof dir === "number" ? dir : null);
   const [s0, s1] = point(80, GREEN_SECTOR.from), [e0, e1] = point(80, GREEN_SECTOR.to);

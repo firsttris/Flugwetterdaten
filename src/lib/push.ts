@@ -75,7 +75,10 @@ export async function disablePush(): Promise<void> {
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;
-  await post("/unsubscribe", { endpoint: sub.endpoint }).catch(() => undefined);
+  // Erst der Server: Kennt er das Gerät noch, darf der Schalter nicht „aus“ zeigen
+  await post("/unsubscribe", { endpoint: sub.endpoint }).catch(() => {
+    throw new Error("Abmelden fehlgeschlagen, der Wind-Alarm ist noch an. Bitte später erneut versuchen.");
+  });
   await sub.unsubscribe();
 }
 
