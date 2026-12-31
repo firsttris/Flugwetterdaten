@@ -22,7 +22,7 @@ Nord-Ost) kommt und mindestens so stark ist wie eingestellt.
 | **Ab Windstärke** | Mindest-Mittelwind, 6 bis 25 kn (in deiner Einheit angezeigt) | 12 kn |
 | **Nur tagsüber** | nur zwischen Sonnenauf- und -untergang | an |
 | **Höchstens** | „1× am Tag“ oder „alle 3 h“, solange der Wind passt | 1× am Tag |
-| **Auch bei Vorhersage** | um 18 Uhr eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; kommt gleichzeitig eine zum aktuellen Wind, steht beides in einer Nachricht | aus |
+| **Auch bei Vorhersage** | um 18 Uhr eine Nachricht, wenn morgen zwischen 7 und 20 Uhr Nord-Ost ab deiner Schwelle angesagt ist; kommt am selben Tag auch eine zum aktuellen Wind, nennt die neuere beides | aus |
 
 ## Wie die Prüfung abläuft
 
@@ -43,7 +43,7 @@ Sie sieht so aus: **„17 kn, Böen 24 kn aus 050° · METAR 15:50 Uhr“**, bei
 ## Datenschutz
 
 Der Server speichert die Push-Adresse deines Browsers, die Alarm-Einstellungen mit Windeinheit, wann
-zuletzt eine Nachricht kam und deren Text. Kein Name, keine E-Mail, kein Standort.
+zuletzt eine Nachricht kam und die Texte dieses Tages. Kein Name, keine E-Mail, kein Standort.
 
 Schaltest du den Alarm aus, meldet die App dein Gerät ab. Löschst du die App, wird der Eintrag
 entfernt, sobald der Push-Dienst das Gerät als abgemeldet meldet.
@@ -58,7 +58,8 @@ erlauben. Auf dem iPhone die installierte App verwenden.
 - Kam der Wind wirklich aus 20–80° und über der Schwelle? Zum Ausprobieren die Schwelle kurz niedrig
   stellen.
 - Ist „1× am Tag“ für heute verbraucht?
-- Alarm aus- und wieder einschalten, das meldet das Gerät neu an.
+- Alarm aus- und wieder einschalten, das meldet das Gerät neu an. Fehlt die Anmeldung ganz, holt die
+  App sie schon beim Öffnen nach.
 
 **Schalter lässt sich nicht einschalten:** Die Meldung darunter nennt den Grund, etwa dass der Browser
 keine Push-Nachrichten kann.

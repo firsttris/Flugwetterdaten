@@ -52,6 +52,16 @@ export async function enablePush(settings: Settings): Promise<void> {
   await post("/subscribe", { subscription: sub.toJSON(), prefs: prefsFor(settings) });
 }
 
+/**
+ * Holt die Anmeldung nach, wenn der Alarm an ist, das Gerät aber keine mehr hat (früher hat „App
+ * zurücksetzen“ sie beendet). Nur mit schon erteilter Erlaubnis, sonst fragte die App ungebeten.
+ */
+export async function restorePush(settings: Settings): Promise<void> {
+  if (!settings.alarm || !pushSupported() || Notification.permission !== "granted") return;
+  const reg = await navigator.serviceWorker.ready;
+  if (!(await reg.pushManager.getSubscription())) await enablePush(settings);
+}
+
 /** Schickt geänderte Einstellungen an den Worker, falls das Gerät angemeldet ist. */
 export async function syncPushPrefs(settings: Settings): Promise<void> {
   if (!pushSupported()) return;
