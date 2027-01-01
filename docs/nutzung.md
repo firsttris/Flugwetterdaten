@@ -12,8 +12,7 @@ Minuten von selbst neu und sofort, wenn du die App wieder öffnest.
 ## Kopfzeile
 
 - **Stand 15:50 · vor 8 Min**: wann der letzte METAR gemessen wurde.
-- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten. Grau ist der Punkt neben „Wind
-  jetzt“ auch ohne Daten.
+- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten.
 - Zahnrad rechts oben: die [Einstellungen](#einstellungen).
 
 ## Wind jetzt
@@ -21,6 +20,7 @@ Minuten von selbst neu und sofort, wenn du die App wieder öffnest.
 Groß steht der **Mittelwind** aus dem letzten METAR des Baden-Airparks (EDSB), darunter **Böen** und
 die **Richtung**, aus der der Wind kommt.
 
+- **Punkt** neben „Wind jetzt“: grau, wenn der METAR veraltet ist oder fehlt.
 - **Balken**: vom Mittelwind (Kreis) bis zu den Böen, Skala bis 35 kn.
 - **Kompass**: Die Nadel zeigt, **wohin** der Wind weht, der Kreis am anderen Ende, woher er kommt.
 - **Grüner Bereich** (20–80°, Nord-Ost): die Lieblingsrichtung am Spot. Liegt der Wind darin, werden
@@ -54,16 +54,16 @@ Es ist eine [Modellrechnung](datenquellen.md#vorhersage), keine Messung.
 | Kachel | Bedeutung |
 |---|---|
 | **Wassertemperatur** | letzte Messung der LUBW mit Uhrzeit |
-| **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“; [bei alter Messung](datenquellen.md#pegel-und-trend) „veraltet“ |
-| **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“; „–“ bei altem Abfluss |
-| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet; [„Veraltet“](datenquellen.md#hochwasser) bei alter Messung |
+| **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“; [bei alter Messung](datenquellen.md#alte-messwerte) „veraltet“ |
+| **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“; „–“ bei [altem Abfluss](datenquellen.md#alte-messwerte) |
+| **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet; [„Veraltet“](datenquellen.md#alte-messwerte) bei alter Messung |
 
 ## Flugwetter EDSB
 
 <img src="screenshot-flight.png" alt="Flugwetter: Temperatur, Taupunkt, QNH, Sicht, Wolken, Sonnenauf- und -untergang, Roh-METAR und aufgeklappte TAF">
 
 - Temperatur, Taupunkt, Luftdruck (QNH), Sicht, Wolken, Sonnenauf- und -untergang
-- Flugwetterkategorie (VFR, MVFR, IFR) und METAR im Original. Ist der METAR älter als 90 Minuten,
+- Flugwetterkategorie (VFR, MVFR, IFR, LIFR) und METAR im Original. Ist der METAR älter als 90 Minuten,
   steht statt „VFR“ **Veraltet** da; andere Kategorien bekommen den Zusatz „veraltet“.
 - **Vorhersage (TAF)**: die offizielle Flughafen-Vorhersage für 24 bis 30 Stunden, in normaler Sprache
   und im Original

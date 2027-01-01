@@ -53,8 +53,7 @@ die Modellvorhersage. Die App übersetzt die Abschnitte:
 ## Pegel und Trend
 
 Aktueller Wasserstand am Pegel Iffezheim, verglichen mit dem Wert von vor 24 Stunden: mehr als 2 cm
-höher ist **steigend**, mehr als 2 cm tiefer **fallend**, sonst **stabil**. Ist die Messung 3 Stunden alt oder älter oder fehlt
-ihre Zeit, steht statt des Trends **veraltet** da.
+höher ist **steigend**, mehr als 2 cm tiefer **fallend**, sonst **stabil**.
 
 ## Hochwasser
 
@@ -62,14 +61,19 @@ Die App zeigt **Hochwasser**, **Niedrigwasser** oder **Normal** nach der Einordn
 (Mittelniedrig- und Mittelhochwasser, Hoch- und Niedrigwassermarken). Fehlt die Einordnung, steht
 „Unbekannt“ da.
 
+## Alte Messwerte
+
 > [!IMPORTANT]
-> Ist die Messung 3 Stunden alt oder älter oder fehlt ihre Zeit, steht **Veraltet** da. Ein altes
-> **Hochwasser** bleibt stehen.
+> Eine Messung von Pegelonline gilt als veraltet, wenn sie 3 Stunden alt oder älter ist oder ihre Zeit
+> fehlt:
+>
+> - **Hochwasser**: zeigt **Veraltet**; ein altes **Hochwasser** bleibt stehen.
+> - **Pegel**: statt des Trends steht **veraltet** da.
+> - **Strömung**: „–“, wenn der Abfluss veraltet ist.
 
 ## Strömung
 
-Nicht gemessen, sondern aus dem Abfluss geschätzt (bei einem Abfluss ab 3 Stunden Alter oder ohne
-Messzeit nicht):
+Nicht gemessen, sondern aus dem Abfluss geschätzt:
 
 ```
 mittlere Geschwindigkeit = Abfluss / Querschnitt        Querschnitt ≈ 300 m × 6 m
