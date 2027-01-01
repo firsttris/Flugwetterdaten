@@ -26,3 +26,9 @@ test("ein altes „VFR“ wird zu „Veraltet“", () => {
 test.each(["MVFR", "IFR", "LIFR"])("eine alte Warnung „%s“ bleibt und heißt veraltet", (fltCat) => {
   expect(flight(fltCat, 91)).toContain(`>${fltCat} · veraltet</span>`);
 });
+
+test("ohne Messzeit ist ein „VFR“ keine Entwarnung", () => {
+  const html = flight("VFR", Number.NaN);
+  expect(html).toContain(">Veraltet</span>");
+  expect(html).not.toContain("bg-good");
+});

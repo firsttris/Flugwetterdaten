@@ -22,7 +22,7 @@ export default function App() {
   const temp = usePolling(fetchWaterTemp, 30 * 60 * 1000);
 
   const latest = metar.data?.[0] ?? null;
-  const obs = latest ? new Date(latest.obsTime * 1000) : null;
+  const obs = latest && Number.isFinite(latest.obsTime) ? new Date(latest.obsTime * 1000) : null;
   const stale = latest ? isStaleMetar(latest.obsTime, now) : false;
   const u = UNIT_SHORT[settings.unit];
 
@@ -54,11 +54,11 @@ export default function App() {
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-balance">NATO-Rampe Rheinmünster</h1>
           <p className="text-[13px] text-muted-foreground">Wind &amp; Wasser am Rhein · METAR EDSB Baden-Airpark</p>
-          {obs && (
+          {latest && (
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
               <LiveDot stale={stale} />
               {stale ? "Veraltet · " : "Stand "}
-              {formatTime(obs)} · {minutesAgo(obs, now)}
+              {obs ? `${formatTime(obs)} · ${minutesAgo(obs, now)}` : "Messzeit fehlt"}
             </span>
           )}
         </div>

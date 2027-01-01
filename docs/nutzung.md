@@ -12,7 +12,7 @@ Minuten von selbst neu und sofort, wenn du die App wieder öffnest.
 ## Kopfzeile
 
 - **Stand 15:50 · vor 8 Min**: wann der letzte METAR gemessen wurde.
-- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten.
+- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten oder hat keine Zeit.
 - Zahnrad rechts oben: die [Einstellungen](#einstellungen).
 
 ## Wind jetzt
