@@ -38,3 +38,18 @@ test("der Punkt neben „Wind jetzt“ pulsiert nur bei frischem METAR", () => {
   expect(windNow(90)).toContain("animate-live-ping");
   expect(windNow(91)).not.toContain("animate-live-ping");
 });
+
+test("ohne METAR pulsiert der Punkt nicht", () => {
+  const html = renderToStaticMarkup(<WindNow metars={null} error={new Error("offline")} unit="kn" now={NOW} />);
+  expect(html).not.toContain("animate-live-ping");
+});
+
+test("ohne Messzeit gilt der METAR als veraltet, ohne „Invalid Date“", () => {
+  const metar = (obsTime?: number) => ({ obsTime, wdir: 50, wspd: 17 }) as Metar;
+  const html = renderToStaticMarkup(<WindNow metars={[metar(), metar(NOW / 1000 - 1800), metar(NOW / 1000 - 3600)]} error={null} unit="kn" now={NOW} />);
+  expect(html).not.toContain("animate-live-ping");
+  expect(html).not.toMatch(greenNumber);
+  expect(html).not.toContain(greenNeedle);
+  expect(html).toContain("Messzeit fehlt");
+  expect(html).not.toMatch(/Invalid|NaN/);
+});

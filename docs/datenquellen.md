@@ -61,9 +61,15 @@ Die App zeigt **Hochwasser**, **Niedrigwasser** oder **Normal** nach der Einordn
 (Mittelniedrig- und Mittelhochwasser, Hoch- und Niedrigwassermarken). Fehlt die Einordnung, steht
 „Unbekannt“ da.
 
+## Alte Messwerte
+
 > [!IMPORTANT]
-> Ist die Messung 3 Stunden alt oder älter oder fehlt ihre Zeit, steht **Veraltet** da. Ein altes
-> **Hochwasser** bleibt stehen.
+> Eine Messung von Pegelonline gilt als veraltet, wenn sie 3 Stunden alt oder älter ist oder ihre Zeit
+> fehlt:
+>
+> - **Hochwasser**: zeigt **Veraltet**; ein altes **Hochwasser** bleibt stehen.
+> - **Pegel**: statt des Trends steht **veraltet** da.
+> - **Strömung**: „–“, wenn der Abfluss veraltet ist.
 
 ## Strömung
 

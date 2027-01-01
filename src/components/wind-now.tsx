@@ -23,7 +23,8 @@ function spreadOf(metars: Metar[], dir: number): [number, number] {
 
 export function WindNow({ metars, error, unit, now }: { metars: Metar[] | null; error: Error | null; unit: WindUnit; now: number }) {
   const latest = metars?.[0];
-  const stale = latest ? isStaleMetar(latest.obsTime, now) : false;
+  const timed = metars?.filter((m) => Number.isFinite(m.obsTime)) ?? []; // ohne Zeit kein Platz im Verlauf
+  const stale = latest ? isStaleMetar(latest.obsTime, now) : true; // ohne Daten ist nichts live
   const calm = !latest || latest.wspd === 0 || latest.wdir === "VRB" || latest.wdir === null;
   const dir = latest && !calm ? dirOf(latest) : latest ? null : undefined;
   const lastDir = useRef(45);
@@ -36,7 +37,7 @@ export function WindNow({ metars, error, unit, now }: { metars: Metar[] | null; 
         <div className="relative min-w-0">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground tabular-nums">
             <LiveDot stale={stale} />
-            Wind jetzt{latest && ` · METAR EDSB ${formatTime(new Date(latest.obsTime * 1000))}`}
+            Wind jetzt{latest && ` · METAR EDSB ${Number.isFinite(latest.obsTime) ? formatTime(new Date(latest.obsTime * 1000)) : "· Messzeit fehlt"}`}
           </div>
           {latest ? (
             <WindFigures metar={latest} unit={unit} dir={dir ?? null} stale={stale} />
@@ -60,7 +61,7 @@ export function WindNow({ metars, error, unit, now }: { metars: Metar[] | null; 
         <CardDescription>METAR alle 30 Min · {UNIT_LONG[unit]}</CardDescription>
       </CardHeader>
       <CardContent>
-        {metars && metars.length > 1 ? <WindHistory metars={metars} unit={unit} /> : <Skeleton className="h-[190px] w-full" />}
+        {timed.length > 1 ? <WindHistory metars={timed} unit={unit} /> : <Skeleton className="h-[190px] w-full" />}
         <div className="mt-1.5 flex flex-wrap gap-3.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-water" />Mittelwind</span>
           <span className="inline-flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-muted-foreground" />Böen</span>
