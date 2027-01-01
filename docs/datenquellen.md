@@ -53,7 +53,8 @@ die Modellvorhersage. Die App übersetzt die Abschnitte:
 ## Pegel und Trend
 
 Aktueller Wasserstand am Pegel Iffezheim, verglichen mit dem Wert von vor 24 Stunden: mehr als 2 cm
-höher ist **steigend**, mehr als 2 cm tiefer **fallend**, sonst **stabil**.
+höher ist **steigend**, mehr als 2 cm tiefer **fallend**, sonst **stabil**. Ist die Messung 3 Stunden alt oder älter oder fehlt
+ihre Zeit, steht statt des Trends **veraltet** da.
 
 ## Hochwasser
 
@@ -67,7 +68,8 @@ Die App zeigt **Hochwasser**, **Niedrigwasser** oder **Normal** nach der Einordn
 
 ## Strömung
 
-Nicht gemessen, sondern aus dem Abfluss geschätzt:
+Nicht gemessen, sondern aus dem Abfluss geschätzt (bei einem Abfluss ab 3 Stunden Alter oder ohne
+Messzeit nicht):
 
 ```
 mittlere Geschwindigkeit = Abfluss / Querschnitt        Querschnitt ≈ 300 m × 6 m

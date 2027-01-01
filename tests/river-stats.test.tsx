@@ -43,3 +43,34 @@ describe("Hochwasser-Kachel", () => {
     expect(html).toContain("veraltet");
   });
 });
+
+/** Pegel- und Strömungskachel mit Messungen dieses Alters. */
+function gauge({ levelAge = 0, flowTime = new Date(NOW) as Date | null } = {}) {
+  const river: River = { level: 412, levelYesterday: 398, levelTime: new Date(NOW - levelAge), flow: 1120, flowTime, floodState: "normal" };
+  return renderToStaticMarkup(<RiverStats river={{ data: river, error: null }} temp={{ data: null, error: null }} now={NOW} />);
+}
+
+describe("Pegel und Strömung", () => {
+  test("frische Werte zeigen Trend und Geschwindigkeit", () => {
+    const html = gauge({ levelAge: 3 * HOUR - 60_000 });
+    expect(html).toContain("steigend");
+    expect(html).toContain("km/h");
+    expect(html).not.toContain("veraltet");
+  });
+
+  test("ein alter Pegel hat keinen Trend und heißt veraltet", () => {
+    const html = gauge({ levelAge: 3 * HOUR });
+    expect(html).not.toContain("steigend");
+    expect(html).toContain(">veraltet</span>");
+  });
+
+  test.each([
+    ["3 Stunden alt", new Date(NOW - 3 * HOUR)],
+    ["ohne Messzeit", new Date(Number.NaN)],
+  ])("aus einem Abfluss %s wird keine Strömung", (_, flowTime) => {
+    const html = gauge({ flowTime });
+    expect(html).not.toContain("km/h");
+    expect(html).not.toContain("m³/s");
+    expect(html).toContain("Abfluss veraltet");
+  });
+});

@@ -23,7 +23,7 @@ function spreadOf(metars: Metar[], dir: number): [number, number] {
 
 export function WindNow({ metars, error, unit, now }: { metars: Metar[] | null; error: Error | null; unit: WindUnit; now: number }) {
   const latest = metars?.[0];
-  const stale = latest ? isStaleMetar(latest.obsTime, now) : false;
+  const stale = latest ? isStaleMetar(latest.obsTime, now) : true; // ohne Daten ist nichts live
   const calm = !latest || latest.wspd === 0 || latest.wdir === "VRB" || latest.wdir === null;
   const dir = latest && !calm ? dirOf(latest) : latest ? null : undefined;
   const lastDir = useRef(45);

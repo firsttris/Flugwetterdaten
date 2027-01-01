@@ -38,3 +38,8 @@ test("der Punkt neben „Wind jetzt“ pulsiert nur bei frischem METAR", () => {
   expect(windNow(90)).toContain("animate-live-ping");
   expect(windNow(91)).not.toContain("animate-live-ping");
 });
+
+test("ohne METAR pulsiert der Punkt nicht", () => {
+  const html = renderToStaticMarkup(<WindNow metars={null} error={new Error("offline")} unit="kn" now={NOW} />);
+  expect(html).not.toContain("animate-live-ping");
+});

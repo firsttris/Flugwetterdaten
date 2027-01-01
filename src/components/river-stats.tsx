@@ -23,7 +23,10 @@ export function RiverStats({ river, temp, now }: { river: Polled<River>; temp: P
   const r = river.data;
   const trend = r?.levelYesterday == null ? null : r.level - r.levelYesterday;
   const hasTime = !!r && !Number.isNaN(r.levelTime.getTime());
-  const outdated = !!r && !(now - r.levelTime.getTime() < OUTDATED_AFTER_MS); // ohne Messzeit auch
+  const isOutdated = (time: Date | null) => !(now - (time?.getTime() ?? Number.NaN) < OUTDATED_AFTER_MS); // ohne Messzeit auch
+  const outdated = !!r && isOutdated(r.levelTime);
+  const flowOutdated = r?.flow != null && isOutdated(r.flowTime);
+  const flow = flowOutdated ? null : r?.flow;
   // Ein altes „Hochwasser“ bleibt als Warnung stehen, alles andere wäre eine Entwarnung
   const flood = r && (outdated && r.floodState !== "high" ? FLOOD.outdated : FLOOD[r.floodState]);
 
@@ -44,7 +47,8 @@ export function RiverStats({ river, temp, now }: { river: Polled<River>; temp: P
         sub={
           r && (
             <>
-              {trend != null && (
+              {outdated && <span>veraltet</span>}
+              {!outdated && trend != null && (
                 <Badge variant="water">
                   {trend > TREND_THRESHOLD_CM ? <><ArrowUp />steigend</> : trend < -TREND_THRESHOLD_CM ? <><ArrowDown />fallend</> : "stabil"}
                 </Badge>
@@ -57,9 +61,9 @@ export function RiverStats({ river, temp, now }: { river: Polled<River>; temp: P
       <Stat
         title="Strömung"
         icon={<ArrowRight />}
-        value={r?.flow != null ? `ca. ${formatNumber(estimateSurfaceSpeedKmh(r.flow), 1)} km/h` : r ? "–" : undefined}
+        value={flow != null ? `ca. ${formatNumber(estimateSurfaceSpeedKmh(flow), 1)} km/h` : r ? "–" : undefined}
         failed={!!river.error && !r}
-        sub={r?.flow != null && `Abfluss ${formatNumber(r.flow)} m³/s · geschätzt`}
+        sub={flowOutdated ? "Abfluss veraltet" : flow != null && `Abfluss ${formatNumber(flow)} m³/s · geschätzt`}
       />
       <Stat
         title="Hochwasser"

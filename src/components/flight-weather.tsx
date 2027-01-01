@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible } from "@/components/ui/collapsible";
 import { ErrorNote, Skeleton } from "@/components/status";
 import type { Cloud, Metar, Taf, TafPeriod } from "@/lib/api";
+import { isStaleMetar } from "@/lib/config";
 import { cardinal, convertWind, formatTime, pad3, UNIT_SHORT, type WindUnit } from "@/lib/units";
 
 const COVER: Record<string, string> = { FEW: "wenige", SCT: "aufgelockert", BKN: "durchbrochen", OVC: "bedeckt", VV: "Vertikalsicht" };
@@ -53,18 +54,20 @@ export function FlightWeather({
   error,
   sun,
   unit,
+  now,
 }: {
   metar: Metar | null;
   taf: Taf | null;
   error: Error | null;
   sun?: { sunrise: Date; sunset: Date };
   unit: WindUnit;
+  now: number;
 }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Flugwetter EDSB</CardTitle>
-        {metar?.fltCat && <Badge variant={metar.fltCat === "VFR" ? "good" : "secondary"}>{metar.fltCat}</Badge>}
+        {metar?.fltCat && <Category fltCat={metar.fltCat} stale={isStaleMetar(metar.obsTime, now)} />}
       </CardHeader>
       <CardContent>
         {metar ? (
@@ -95,6 +98,12 @@ export function FlightWeather({
       )}
     </Card>
   );
+}
+
+/** Ein altes „VFR“ wäre eine Entwarnung; Warnungen bleiben stehen. */
+function Category({ fltCat, stale }: { fltCat: string; stale: boolean }) {
+  if (!stale) return <Badge variant={fltCat === "VFR" ? "good" : "secondary"}>{fltCat}</Badge>;
+  return fltCat === "VFR" ? <Badge variant="outline">Veraltet</Badge> : <Badge variant="secondary">{`${fltCat} · veraltet`}</Badge>;
 }
 
 function Item({ k, v }: { k: string; v: string }) {

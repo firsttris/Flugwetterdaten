@@ -69,7 +69,7 @@ export default function App() {
       <Forecast data={forecast.data} error={forecast.error} unit={settings.unit} now={now} />
       <RiverStats river={river} temp={temp} now={now} />
       {settings.showFlightWeather && (
-        <FlightWeather metar={latest} taf={taf.data} error={metar.error} sun={forecast.data?.days[0]} unit={settings.unit} />
+        <FlightWeather metar={latest} taf={taf.data} error={metar.error} sun={forecast.data?.days[0]} unit={settings.unit} now={now} />
       )}
       <LinksCard />
 

@@ -12,7 +12,8 @@ Minuten von selbst neu und sofort, wenn du die App wieder öffnest.
 ## Kopfzeile
 
 - **Stand 15:50 · vor 8 Min**: wann der letzte METAR gemessen wurde.
-- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten.
+- **Veraltet** und grauer Punkt: die Messung ist älter als 90 Minuten. Grau ist der Punkt neben „Wind
+  jetzt“ auch ohne Daten.
 - Zahnrad rechts oben: die [Einstellungen](#einstellungen).
 
 ## Wind jetzt
@@ -53,8 +54,8 @@ Es ist eine [Modellrechnung](datenquellen.md#vorhersage), keine Messung.
 | Kachel | Bedeutung |
 |---|---|
 | **Wassertemperatur** | letzte Messung der LUBW mit Uhrzeit |
-| **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“ |
-| **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“ |
+| **Pegel Iffezheim** | Wasserstand; „steigend“ oder „fallend“ ab mehr als 2 cm Unterschied zu gestern, sonst „stabil“; [bei alter Messung](datenquellen.md#pegel-und-trend) „veraltet“ |
+| **Strömung** | an der Oberfläche, [grob geschätzt](datenquellen.md#strömung), deshalb „ca.“; „–“ bei altem Abfluss |
 | **Hochwasser** | Normal, Niedrigwasser oder Hochwasser laut Pegelonline; „Unbekannt“, wenn Pegelonline nichts einordnet; [„Veraltet“](datenquellen.md#hochwasser) bei alter Messung |
 
 ## Flugwetter EDSB
@@ -62,7 +63,8 @@ Es ist eine [Modellrechnung](datenquellen.md#vorhersage), keine Messung.
 <img src="screenshot-flight.png" alt="Flugwetter: Temperatur, Taupunkt, QNH, Sicht, Wolken, Sonnenauf- und -untergang, Roh-METAR und aufgeklappte TAF">
 
 - Temperatur, Taupunkt, Luftdruck (QNH), Sicht, Wolken, Sonnenauf- und -untergang
-- Flugwetterkategorie (VFR, MVFR, IFR) und METAR im Original
+- Flugwetterkategorie (VFR, MVFR, IFR) und METAR im Original. Ist der METAR älter als 90 Minuten,
+  steht statt „VFR“ **Veraltet** da; andere Kategorien bekommen den Zusatz „veraltet“.
 - **Vorhersage (TAF)**: die offizielle Flughafen-Vorhersage für 24 bis 30 Stunden, in normaler Sprache
   und im Original
 
